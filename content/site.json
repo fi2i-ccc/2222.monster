@@ -8,5 +8,13 @@
   "information": {
     "show": false,
     "menu_label": "Information"
-  }
+  },
+  "works": [
+    {
+      "title": "001",
+      "year": "2026",
+      "image": "/img/-25.jpg",
+      "description": "Burning"
+    }
+  ]
 }
