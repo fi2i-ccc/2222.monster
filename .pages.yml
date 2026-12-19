@@ -11,6 +11,9 @@ content:
       - name: site_name
         label: Site name (top left)
         type: string
+      - name: work_label
+        label: Menu label for the main page (e.g. Image, Work)
+        type: string
       - name: headline
         label: Big headline on the Work page (leave empty to hide)
         type: string

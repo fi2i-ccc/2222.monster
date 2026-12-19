@@ -115,7 +115,7 @@ const render=()=>{
   works=(c.works||[]).filter(w=>w&&w.image).map((w,i)=>({...w,id:slug(w.title,i)}));
   const info=c.information||{};
   views=['work'];if(c.show_index!==false)views.push('index');if(info.show)views.push('information');
-  const labels={work:'Work',index:'Index',information:info.menu_label||'Information'};
+  const labels={work:c.work_label||'Image',index:'Index',information:info.menu_label||'Information'};
   $('nav').innerHTML=views.map(v=>`<a href="#${v}">${esc(labels[v])}</a>`).join('');
   $('work-grid').innerHTML=works.map(w=>`<a href="#${w.id}"><img src="${esc(src(w.image))}" alt="${esc(w.title)}" loading="lazy"><div class="cap"><span>${esc(w.title)}</span><span>${esc(w.year)}</span></div></a>`).join('');
   $('empty').textContent=c.empty_message||'';$('empty').hidden=works.length>0||!c.empty_message;
