@@ -11,16 +11,15 @@
   },
   "works": [
     {
-      "title": "001 - test image",
+      "title": "001 - Burning",
       "year": "1999",
-      "medium": "Sofa",
-      "image": "/img/-25.jpg",
-      "description": "Burning"
+      "medium": "Test image",
+      "image": "/img/-25.jpg"
     },
     {
-      "title": "002 - test image",
+      "title": "002 - Empty space",
       "year": "1994",
-      "medium": "Empty space",
+      "medium": "Test image",
       "image": "/img/hf_20261115_160611_f1ace254-e328-451d-85e2-eafe52f1e9dc.png"
     }
   ]
