@@ -12,7 +12,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0b0b0c;--ink:#f4f1ec;--mute:rgba(244,241,236,.72);--line:rgba(244,241,236,.22);--acc:#ffb347}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg) center/cover fixed no-repeat;text-shadow:0 1px 12px rgba(0,0,0,.55);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);text-shadow:0 1px 12px rgba(0,0,0,.55);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 img{display:block;width:100%;height:auto}
@@ -27,7 +27,9 @@ main{flex:1;width:100%;padding:0 clamp(16px,4vw,40px) 64px;max-width:1600px;marg
 h1{font-size:clamp(36px,7vw,96px);line-height:1;letter-spacing:-.04em;font-weight:700;margin:48px 0 56px;max-width:14ch}
 /* work */
 .work{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:72px 24px}
+.work{margin-top:32px}
 .work a{display:block}
+.work img{width:auto;max-width:100%;max-height:82vh;max-height:82svh}
 .work a:nth-child(3n+1){grid-column:1/-1}
 .work a:nth-child(3n+2){grid-column:1/8}
 .work a:nth-child(3n+3){grid-column:8/-1;align-self:end}
@@ -35,7 +37,7 @@ h1{font-size:clamp(36px,7vw,96px);line-height:1;letter-spacing:-.04em;font-weigh
 .work a:hover img{opacity:.88}
 .cap{display:flex;justify-content:space-between;gap:16px;padding-top:10px;font-size:15px}
 .cap span:last-child{color:var(--mute)}
-@media(max-width:720px){.work{gap:48px}.work a:nth-child(n){grid-column:1/-1}}
+@media(max-width:720px){.work{gap:40px;margin-top:16px}.work a:nth-child(n){grid-column:1/-1}.work img{width:100%;max-height:none}}
 /* index */
 .list{border-top:1px solid var(--line);margin-top:48px}
 .list a{display:grid;grid-template-columns:3em minmax(0,1fr) minmax(0,1fr) 5em;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
@@ -55,6 +57,7 @@ h1{font-size:clamp(36px,7vw,96px);line-height:1;letter-spacing:-.04em;font-weigh
 @media(max-width:720px){.info{grid-template-columns:minmax(0,1fr)}}
 /* piece */
 .piece{margin-top:24px}
+.piece>img{width:auto;max-width:100%;max-height:78vh;max-height:78svh;margin:0 auto}
 .piece .meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:16px 32px;padding-top:16px;align-items:start}
 .piece h2{font-size:clamp(24px,3vw,40px);line-height:1.05;letter-spacing:-.03em;margin:0}
 .piece .d{color:var(--mute);margin:0;max-width:60ch}
@@ -66,14 +69,16 @@ h1{font-size:clamp(36px,7vw,96px);line-height:1;letter-spacing:-.04em;font-weigh
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:24px clamp(16px,4vw,40px);color:var(--mute);font-size:14px;border-top:1px solid var(--line);background:rgba(0,0,0,.5)}
 .empty{margin:48px 0;color:var(--mute)}
 .note{color:var(--mute);font-size:13px;margin-top:40px}
-@media(max-width:900px){body{background-attachment:scroll}}
+#bg{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;background:var(--bg) center/cover no-repeat;z-index:-2}
 body::before{content:"";position:fixed;inset:0;background:#000;opacity:var(--dark,0);pointer-events:none;z-index:-1}
 header,main,footer{position:relative}
 body{isolation:isolate}
+@media(max-width:600px){header{padding:14px 16px;gap:4px 20px}.mark{font-size:18px}nav{gap:18px}main{padding:0 16px 48px}h1{margin:24px 0 32px}.list{margin-top:16px}.info{margin-top:24px;gap:24px}.piece{margin-top:8px}.piece .meta{gap:8px}footer{padding:18px 16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<div id="bg" aria-hidden="true"></div>
 <header>
   <a class="mark" href="#work" id="mark"></a>
   <nav id="nav"></nav>
@@ -109,7 +114,7 @@ const render=()=>{
   const name=c.site_name||'2222.monster';
   $('mark').textContent=name;
   const bg=src(c.background);
-  document.body.style.backgroundImage=bg?`url("${encodeURI(bg)}")`:'none';
+  $('bg').style.backgroundImage=bg?`url("${encodeURI(bg)}")`:'none';
   document.documentElement.style.setProperty('--dark',Math.min(Math.max(+c.background_darkness||0,0),90)/100);
   $('headline').textContent=c.headline||'';$('headline').hidden=!c.headline;
   works=(c.works||[]).filter(w=>w&&w.image).map((w,i)=>({...w,id:slug(w.title,i)}));
