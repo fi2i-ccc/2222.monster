@@ -8,7 +8,9 @@
   "footer_text": "www.2222.monster © 2027 ",
   "information": {
     "show": true,
-    "menu_label": "Information"
+    "menu_label": "Information",
+    "bio": "The website is currently undergoing testing and development. Things are still being built, adjusted and refined behind the scenes to make sure everything comes together as intended.",
+    "email": "makkauhijau@biru.com"
   },
   "works": [
     {
