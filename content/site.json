@@ -11,8 +11,9 @@
   },
   "works": [
     {
-      "title": "001",
-      "year": "2026",
+      "title": "001 - test image",
+      "year": "1999",
+      "medium": "Sofa",
       "image": "/img/-25.jpg",
       "description": "Burning"
     }
