@@ -1,17 +1,12 @@
 {
-  "site_name": "2222.monster",
-  "headline": "",
-  "background": "/img/background.jpg",
+  "site_name": "2222",
+  "background": "/img/Texturelabs_Fabric_198M.jpg",
   "background_darkness": 0,
   "empty_message": "New work coming soon.",
   "show_index": true,
-  "footer_text": "© 2026 2222.monster",
+  "footer_text": "© 2027 www.2222.monster",
   "information": {
     "show": false,
-    "menu_label": "Information",
-    "bio": "",
-    "email": "",
-    "instagram": ""
-  },
-  "works": []
+    "menu_label": "Information"
+  }
 }
