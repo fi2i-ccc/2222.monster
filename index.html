@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2222.monster</title>
+<meta name="claude:search" content="Portfolio website for the artist behind 2222.monster. Visitors browse artworks on a Work page, scan a list on an Index page, open each piece full size, and read a short bio and contact details. Minimal white studio-style layout with large images and plain black type, in the spirit of independent design studio sites.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0c);--ink:light-dark(#0b0b0c,#f2f2f0);--mute:light-dark(#6b6b6b,#9a9a98);--line:light-dark(#e4e4e4,#262628);--acc:#1f4fd1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+img{display:block;width:100%;height:auto}
+header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px 32px;align-items:baseline;justify-content:space-between;padding:20px clamp(16px,4vw,40px)}
+.mark{font-weight:700;font-size:20px;letter-spacing:-.02em}
+nav{display:flex;gap:24px}
+nav a{padding:10px 0;color:var(--mute)}
+nav a[aria-current]{color:var(--ink)}
+nav a:hover{color:var(--ink)}
+main{padding:0 clamp(16px,4vw,40px) 64px;max-width:1600px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+h1{font-size:clamp(36px,7vw,96px);line-height:1;letter-spacing:-.04em;font-weight:700;margin:48px 0 56px;max-width:14ch}
+/* work */
+.work{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:72px 24px}
+.work a{display:block}
+.work a:nth-child(3n+1){grid-column:1/-1}
+.work a:nth-child(3n+2){grid-column:1/8}
+.work a:nth-child(3n+3){grid-column:8/-1;align-self:end}
+.work img{transition:opacity .3s}
+.work a:hover img{opacity:.88}
+.cap{display:flex;justify-content:space-between;gap:16px;padding-top:10px;font-size:15px}
+.cap span:last-child{color:var(--mute)}
+@media(max-width:720px){.work{gap:48px}.work a:nth-child(n){grid-column:1/-1}}
+/* index */
+.list{border-top:1px solid var(--line);margin-top:48px}
+.list a{display:grid;grid-template-columns:3em minmax(0,1fr) minmax(0,1fr) 5em;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.list a:hover{color:var(--acc)}
+.list .n,.list .y{color:var(--mute)}.list .y{text-align:end}
+.list img{width:64px;opacity:0;transition:opacity .2s}
+.list a:hover img{opacity:1}
+@media(max-width:600px){.list a{grid-template-columns:2.2em minmax(0,1fr) 4em}.list .m{display:none}}
+/* information */
+.info{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:48px;margin-top:48px}
+.info p{font-size:clamp(22px,2.6vw,34px);line-height:1.2;letter-spacing:-.02em;margin:0 0 24px;max-width:28ch}
+.info dl{margin:0;font-size:16px}
+.info dt{color:var(--mute);margin-top:20px}
+.info dd{margin:2px 0 0}
+.info dd a{border-bottom:1px solid var(--line)}
+.info dd a:hover{color:var(--acc);border-color:var(--acc)}
+@media(max-width:720px){.info{grid-template-columns:minmax(0,1fr)}}
+/* piece */
+.piece{margin-top:24px}
+.piece .meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:16px 32px;padding-top:16px;align-items:start}
+.piece h2{font-size:clamp(24px,3vw,40px);line-height:1.05;letter-spacing:-.03em;margin:0}
+.piece .d{color:var(--mute);margin:0;max-width:60ch}
+.pn{display:flex;gap:8px}
+.pn a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px}
+.pn a:hover{border-color:var(--ink)}
+@media(max-width:720px){.piece .meta{grid-template-columns:minmax(0,1fr)}}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:24px clamp(16px,4vw,40px);color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+.note{color:var(--mute);font-size:13px;margin-top:40px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="mark" href="#work">2222.monster</a>
+  <nav>
+    <a href="#work">Work</a>
+    <a href="#index">Index</a>
+    <a href="#information">Information</a>
+  </nav>
+</header>
+<main>
+  <section class="view" id="v-work">
+    <h1>Paint, surface and the marks things leave behind.</h1>
+    <div class="work" id="work-grid"></div>
+  </section>
+  <section class="view" id="v-index">
+    <div class="list" id="list"></div>
+  </section>
+  <section class="view" id="v-information">
+    <div class="info">
+      <div>
+        <p id="bio1">2222.monster is the studio of an independent artist working between painting and photography.</p>
+        <p id="bio2">The work looks closely at colour and wear: ink that runs, tiles that fall away, metal that rusts in the sun.</p>
+        <div class="note">Sample bio, to be replaced with the artist's own words.</div>
+      </div>
+      <dl>
+        <dt>Email</dt><dd><a href="mailto:hello@2222.monster">hello@2222.monster</a></dd>
+        <dt>Instagram</dt><dd><a href="https://www.instagram.com/" rel="noopener">@2222.monster</a></dd>
+      </dl>
+    </div>
+  </section>
+  <section class="view" id="v-piece">
+    <div class="piece" id="piece"></div>
+  </section>
+</main>
+<footer><span>© 2026 2222.monster</span><a href="#information">Contact</a></footer>
+<script>
+{
+const works=[
+  {id:'untitled-01',title:'Untitled 01',year:2026,medium:'Ink and watercolour on paper',img:'img/01-swirls',alt:'Blue ink swirls and loops crossing red watercolour splashes on white paper'},
+  {id:'untitled-02',title:'Untitled 02',year:2026,medium:'Photograph',img:'img/02-tiles',alt:'Grid of small blue and white mosaic tiles, many broken away to bare cement'},
+  {id:'untitled-03',title:'Untitled 03',year:2026,medium:'Photograph',img:'img/03-blue-metal',alt:'Weathered blue painted metal panels with rust spots and a cast shadow'}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=i=>document.getElementById(i);
+$('work-grid').innerHTML=works.map(w=>`<a href="#${w.id}"><img src="${w.img}-sm.jpg" alt="${esc(w.alt)}" loading="lazy" width="1280" height="720"><div class="cap"><span>${esc(w.title)}</span><span>${w.year}</span></div></a>`).join('');
+$('list').innerHTML=works.map((w,i)=>`<a href="#${w.id}"><span class="n">${String(i+1).padStart(2,'0')}</span><span>${esc(w.title)}</span><span class="m">${esc(w.medium)}</span><span class="y">${w.year}</span></a>`).join('');
+const show=()=>{
+  const h=location.hash.slice(1)||'work';
+  const w=works.find(x=>x.id===h);
+  const v=w?'piece':(['work','index','information'].includes(h)?h:'work');
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+(w?'work':v)));
+  if(w){
+    const i=works.indexOf(w),p=works[(i-1+works.length)%works.length],n=works[(i+1)%works.length];
+    $('piece').innerHTML=`<img src="${w.img}.jpg" alt="${esc(w.alt)}" width="2560" height="1440"><div class="meta"><h2>${esc(w.title)}</h2><p class="d">${esc(w.medium)}, ${w.year}</p><div class="pn"><a href="#${p.id}" aria-label="Previous work">←</a><a href="#${n.id}" aria-label="Next work">→</a></div></div>`;
+    document.title=w.title+' · 2222.monster';
+  } else document.title='2222.monster';
+  window.scrollTo(0,0);
+};
+addEventListener('hashchange',show);
+addEventListener('keydown',e=>{const a=$('v-piece').classList.contains('on')&&document.querySelector(e.key==='ArrowLeft'?'.pn a:first-child':e.key==='ArrowRight'?'.pn a:last-child':null);if(a)location.hash=a.getAttribute('href')});
+show();
+}
+</script>
+</body>
+</html>
