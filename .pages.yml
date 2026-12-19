@@ -14,6 +14,9 @@ content:
       - name: work_label
         label: Menu label for the main page (e.g. Image, Work)
         type: string
+      - name: blur_until_opened
+        label: Blur artwork on the main page until it is clicked
+        type: boolean
       - name: headline
         label: Big headline on the Work page (leave empty to hide)
         type: string
