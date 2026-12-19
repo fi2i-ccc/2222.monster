@@ -12,7 +12,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0b0b0c;--ink:#f4f1ec;--mute:rgba(244,241,236,.72);--line:rgba(244,241,236,.22);--acc:#ffb347}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg) url(img/background.jpg) center/cover fixed no-repeat;text-shadow:0 1px 12px rgba(0,0,0,.55);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg) center/cover fixed no-repeat;text-shadow:0 1px 12px rgba(0,0,0,.55);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 img{display:block;width:100%;height:auto}
@@ -58,6 +58,7 @@ h1{font-size:clamp(36px,7vw,96px);line-height:1;letter-spacing:-.04em;font-weigh
 .piece .meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:16px 32px;padding-top:16px;align-items:start}
 .piece h2{font-size:clamp(24px,3vw,40px);line-height:1.05;letter-spacing:-.03em;margin:0}
 .piece .d{color:var(--mute);margin:0;max-width:60ch}
+.piece .d p{margin:0 0 8px}
 .pn{display:flex;gap:8px}
 .pn a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px}
 .pn a:hover{border-color:var(--ink)}
@@ -66,54 +67,83 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding
 .empty{margin:48px 0;color:var(--mute)}
 .note{color:var(--mute);font-size:13px;margin-top:40px}
 @media(max-width:900px){body{background-attachment:scroll}}
+body::before{content:"";position:fixed;inset:0;background:#000;opacity:var(--dark,0);pointer-events:none;z-index:-1}
+header,main,footer{position:relative}
+body{isolation:isolate}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <a class="mark" href="#work">2222.monster</a>
-  <nav>
-    <a href="#work">Work</a>
-    <a href="#index">Index</a>
-  </nav>
+  <a class="mark" href="#work" id="mark"></a>
+  <nav id="nav"></nav>
 </header>
 <main>
   <section class="view" id="v-work">
+    <h1 id="headline" hidden></h1>
     <div class="work" id="work-grid"></div>
-    <p class="empty" id="empty">New work coming soon.</p>
+    <p class="empty" id="empty" hidden></p>
   </section>
   <section class="view" id="v-index">
     <div class="list" id="list"></div>
+  </section>
+  <section class="view" id="v-information">
+    <div class="info">
+      <div id="bio"></div>
+      <dl id="contact"></dl>
+    </div>
   </section>
   <section class="view" id="v-piece">
     <div class="piece" id="piece"></div>
   </section>
 </main>
-<footer><span>© 2026 2222.monster</span></footer>
+<footer><span id="foot"></span></footer>
 <script>
 {
-const works=[];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=i=>document.getElementById(i);
-$('work-grid').innerHTML=works.map(w=>`<a href="#${w.id}"><img src="${w.img}-sm.jpg" alt="${esc(w.alt)}" loading="lazy" width="1280" height="720"><div class="cap"><span>${esc(w.title)}</span><span>${w.year}</span></div></a>`).join('');
-$('empty').hidden=works.length>0;
-$('list').innerHTML=works.map((w,i)=>`<a href="#${w.id}"><span class="n">${String(i+1).padStart(2,'0')}</span><span>${esc(w.title)}</span><span class="m">${esc(w.medium)}</span><span class="y">${w.year}</span></a>`).join('');
+const slug=(t,i)=>(String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'work')+'-'+(i+1);
+const src=u=>String(u||'').replace(/^\//,'');
+let c={},works=[],views=['work'];
+const render=()=>{
+  const name=c.site_name||'2222.monster';
+  $('mark').textContent=name;
+  const bg=src(c.background);
+  document.body.style.backgroundImage=bg?`url("${encodeURI(bg)}")`:'none';
+  document.documentElement.style.setProperty('--dark',Math.min(Math.max(+c.background_darkness||0,0),90)/100);
+  $('headline').textContent=c.headline||'';$('headline').hidden=!c.headline;
+  works=(c.works||[]).filter(w=>w&&w.image).map((w,i)=>({...w,id:slug(w.title,i)}));
+  const info=c.information||{};
+  views=['work'];if(c.show_index!==false)views.push('index');if(info.show)views.push('information');
+  const labels={work:'Work',index:'Index',information:info.menu_label||'Information'};
+  $('nav').innerHTML=views.map(v=>`<a href="#${v}">${esc(labels[v])}</a>`).join('');
+  $('work-grid').innerHTML=works.map(w=>`<a href="#${w.id}"><img src="${esc(src(w.image))}" alt="${esc(w.title)}" loading="lazy"><div class="cap"><span>${esc(w.title)}</span><span>${esc(w.year)}</span></div></a>`).join('');
+  $('empty').textContent=c.empty_message||'';$('empty').hidden=works.length>0||!c.empty_message;
+  $('list').innerHTML=works.map((w,i)=>`<a href="#${w.id}"><span class="n">${String(i+1).padStart(2,'0')}</span><span>${esc(w.title)}</span><span class="m">${esc(w.medium)}</span><span class="y">${esc(w.year)}</span></a>`).join('');
+  $('bio').innerHTML=String(info.bio||'').split(/\n\s*\n/).filter(x=>x.trim()).map(x=>`<p>${esc(x)}</p>`).join('');
+  const ig=String(info.instagram||'').replace(/^@/,'');
+  $('contact').innerHTML=(info.email?`<dt>Email</dt><dd><a href="mailto:${esc(info.email)}">${esc(info.email)}</a></dd>`:'')+(ig?`<dt>Instagram</dt><dd><a href="https://www.instagram.com/${esc(encodeURIComponent(ig))}/" rel="noopener">@${esc(ig)}</a></dd>`:'');
+  $('foot').textContent=c.footer_text||'';
+  show();
+};
 const show=()=>{
+  const name=c.site_name||'2222.monster';
   const h=location.hash.slice(1)||'work';
   const w=works.find(x=>x.id===h);
-  const v=w?'piece':(['work','index'].includes(h)?h:'work');
+  const v=w?'piece':(views.includes(h)?h:'work');
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+(w?'work':v)));
   if(w){
     const i=works.indexOf(w),p=works[(i-1+works.length)%works.length],n=works[(i+1)%works.length];
-    $('piece').innerHTML=`<img src="${w.img}.jpg" alt="${esc(w.alt)}" width="2560" height="1440"><div class="meta"><h2>${esc(w.title)}</h2><p class="d">${esc(w.medium)}, ${w.year}</p><div class="pn"><a href="#${p.id}" aria-label="Previous work">←</a><a href="#${n.id}" aria-label="Next work">→</a></div></div>`;
-    document.title=w.title+' · 2222.monster';
-  } else document.title='2222.monster';
+    const meta=[w.medium,w.year].filter(Boolean).map(esc).join(', ');
+    $('piece').innerHTML=`<img src="${esc(src(w.image))}" alt="${esc(w.title)}"><div class="meta"><h2>${esc(w.title)}</h2><div class="d"><p>${meta}</p>${w.description?`<p>${esc(w.description)}</p>`:''}</div><div class="pn"><a href="#${p.id}" aria-label="Previous work">←</a><a href="#${n.id}" aria-label="Next work">→</a></div></div>`;
+    document.title=w.title+' · '+name;
+  } else document.title=name;
   window.scrollTo(0,0);
 };
 addEventListener('hashchange',show);
 addEventListener('keydown',e=>{const a=$('v-piece').classList.contains('on')&&document.querySelector(e.key==='ArrowLeft'?'.pn a:first-child':e.key==='ArrowRight'?'.pn a:last-child':null);if(a)location.hash=a.getAttribute('href')});
-show();
+fetch('content/site.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{c=d||{};render()}).catch(()=>{c={};render()});
 }
 </script>
 </body>

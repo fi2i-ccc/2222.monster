@@ -1,0 +1,72 @@
+media:
+  input: img
+  output: /img
+
+content:
+  - name: site
+    label: Website
+    type: file
+    path: content/site.json
+    fields:
+      - name: site_name
+        label: Site name (top left)
+        type: string
+      - name: headline
+        label: Big headline on the Work page (leave empty to hide)
+        type: string
+      - name: background
+        label: Background image
+        type: image
+      - name: background_darkness
+        label: Darken background (0 = none, 80 = very dark)
+        type: number
+      - name: empty_message
+        label: Message when there is no artwork
+        type: string
+      - name: show_index
+        label: Show Index page in menu
+        type: boolean
+      - name: footer_text
+        label: Footer text
+        type: string
+      - name: information
+        label: Information page
+        type: object
+        fields:
+          - name: show
+            label: Show Information page
+            type: boolean
+          - name: menu_label
+            label: Menu label
+            type: string
+          - name: bio
+            label: Bio
+            type: text
+          - name: email
+            label: Email
+            type: string
+          - name: instagram
+            label: Instagram handle (without @)
+            type: string
+      - name: works
+        label: Artwork (drag to reorder)
+        type: object
+        list: true
+        fields:
+          - name: title
+            label: Title
+            type: string
+            required: true
+          - name: year
+            label: Year
+            type: string
+          - name: medium
+            label: Medium or short note
+            type: string
+          - name: image
+            label: Image
+            type: image
+            required: true
+          - name: description
+            label: Description (shown on the artwork's own page)
+            type: text
