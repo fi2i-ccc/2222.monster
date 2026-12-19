@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b0c">
 <title>2222.monster</title>
-<meta name="claude:search" content="Portfolio website for the artist behind 2222.monster. Visitors see a Work page (currently awaiting new pieces), an Index list list. Minimal white studio-style layout with plain black type, in the spirit of independent design studio sites.">
+<meta name="claude:search" content="Portfolio website for the artist behind 2222.monster. Visitors see a Work page (currently awaiting new pieces), an Index list list. Minimal studio-style layout with light type over a full-screen photograph of a couch on cracked pavement in front of a burning forest, in the spirit of independent design studio sites.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0c);--ink:light-dark(#0b0b0c,#f2f2f0);--mute:light-dark(#6b6b6b,#9a9a98);--line:light-dark(#e4e4e4,#262628);--acc:#1f4fd1}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0b0b0c;--ink:#f4f1ec;--mute:rgba(244,241,236,.72);--line:rgba(244,241,236,.22);--acc:#ffb347}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg) url(img/background.jpg) center/cover fixed no-repeat;text-shadow:0 1px 12px rgba(0,0,0,.55);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 img{display:block;width:100%;height:auto}
-header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px 32px;align-items:baseline;justify-content:space-between;padding:20px clamp(16px,4vw,40px)}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0));display:flex;flex-wrap:wrap;gap:8px 32px;align-items:baseline;justify-content:space-between;padding:20px clamp(16px,4vw,40px)}
 .mark{font-weight:700;font-size:20px;letter-spacing:-.02em}
 nav{display:flex;gap:24px}
 nav a{padding:10px 0;color:var(--mute)}
 nav a[aria-current]{color:var(--ink)}
 nav a:hover{color:var(--ink)}
-main{padding:0 clamp(16px,4vw,40px) 64px;max-width:1600px;margin:0 auto}
+main{flex:1;width:100%;padding:0 clamp(16px,4vw,40px) 64px;max-width:1600px;margin:0 auto}
 .view{display:none}.view.on{display:block}
 h1{font-size:clamp(36px,7vw,96px);line-height:1;letter-spacing:-.04em;font-weight:700;margin:48px 0 56px;max-width:14ch}
 /* work */
@@ -62,9 +62,10 @@ h1{font-size:clamp(36px,7vw,96px);line-height:1;letter-spacing:-.04em;font-weigh
 .pn a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px}
 .pn a:hover{border-color:var(--ink)}
 @media(max-width:720px){.piece .meta{grid-template-columns:minmax(0,1fr)}}
-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:24px clamp(16px,4vw,40px);color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:24px clamp(16px,4vw,40px);color:var(--mute);font-size:14px;border-top:1px solid var(--line);background:rgba(0,0,0,.5)}
 .empty{margin:48px 0;color:var(--mute)}
 .note{color:var(--mute);font-size:13px;margin-top:40px}
+@media(max-width:900px){body{background-attachment:scroll}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
