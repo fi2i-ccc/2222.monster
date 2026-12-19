@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2222.monster</title>
-<meta name="claude:search" content="Portfolio website for the artist behind 2222.monster. Visitors browse artworks on a Work page, scan a list on an Index page, open each piece full size, and read a short bio and contact details. Minimal white studio-style layout with large images and plain black type, in the spirit of independent design studio sites.">
+<meta name="claude:search" content="Portfolio website for the artist behind 2222.monster. Visitors see a Work page (currently awaiting new pieces), an Index list, and a short bio with contact details. Minimal white studio-style layout with plain black type, in the spirit of independent design studio sites.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700&display=swap" rel="stylesheet">
@@ -63,6 +63,7 @@ h1{font-size:clamp(36px,7vw,96px);line-height:1;letter-spacing:-.04em;font-weigh
 .pn a:hover{border-color:var(--ink)}
 @media(max-width:720px){.piece .meta{grid-template-columns:minmax(0,1fr)}}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:24px clamp(16px,4vw,40px);color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+.empty{margin:48px 0;color:var(--mute)}
 .note{color:var(--mute);font-size:13px;margin-top:40px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -78,8 +79,8 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding
 </header>
 <main>
   <section class="view" id="v-work">
-    <h1>Paint, surface and the marks things leave behind.</h1>
     <div class="work" id="work-grid"></div>
+    <p class="empty" id="empty">New work coming soon.</p>
   </section>
   <section class="view" id="v-index">
     <div class="list" id="list"></div>
@@ -104,14 +105,11 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding
 <footer><span>© 2026 2222.monster</span><a href="#information">Contact</a></footer>
 <script>
 {
-const works=[
-  {id:'untitled-01',title:'Untitled 01',year:2026,medium:'Ink and watercolour on paper',img:'img/01-swirls',alt:'Blue ink swirls and loops crossing red watercolour splashes on white paper'},
-  {id:'untitled-02',title:'Untitled 02',year:2026,medium:'Photograph',img:'img/02-tiles',alt:'Grid of small blue and white mosaic tiles, many broken away to bare cement'},
-  {id:'untitled-03',title:'Untitled 03',year:2026,medium:'Photograph',img:'img/03-blue-metal',alt:'Weathered blue painted metal panels with rust spots and a cast shadow'}
-];
+const works=[];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=i=>document.getElementById(i);
 $('work-grid').innerHTML=works.map(w=>`<a href="#${w.id}"><img src="${w.img}-sm.jpg" alt="${esc(w.alt)}" loading="lazy" width="1280" height="720"><div class="cap"><span>${esc(w.title)}</span><span>${w.year}</span></div></a>`).join('');
+$('empty').hidden=works.length>0;
 $('list').innerHTML=works.map((w,i)=>`<a href="#${w.id}"><span class="n">${String(i+1).padStart(2,'0')}</span><span>${esc(w.title)}</span><span class="m">${esc(w.medium)}</span><span class="y">${w.year}</span></a>`).join('');
 const show=()=>{
   const h=location.hash.slice(1)||'work';
