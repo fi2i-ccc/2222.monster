@@ -15,7 +15,7 @@ content:
         label: Menu label for the main page (e.g. Image, Work)
         type: string
       - name: blur_until_opened
-        label: Blur artwork on the main page until it is clicked
+        label: Half sharp, half blurred frames on the main page (sharp when opened)
         type: boolean
       - name: headline
         label: Big headline on the Work page (leave empty to hide)
