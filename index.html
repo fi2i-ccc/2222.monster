@@ -48,6 +48,9 @@ h1{font-size:clamp(36px,7vw,96px);line-height:1;letter-spacing:-.04em;font-weigh
 .list a:hover img{opacity:1}
 @media(max-width:600px){.list a{grid-template-columns:2.2em minmax(0,1fr) 4em}.list .m{display:none}}
 /* information */
+.tw-r{visibility:hidden}
+.tw-c{display:inline-block;width:.08em;height:.9em;margin-left:.04em;background:currentColor;vertical-align:-.08em;animation:tw 1s steps(1) infinite}
+@keyframes tw{50%{opacity:0}}
 .info{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:48px;margin-top:48px}
 .info p{font-size:clamp(22px,2.6vw,34px);line-height:1.2;letter-spacing:-.02em;margin:0 0 24px;max-width:28ch}
 .info dl{margin:0;font-size:16px}
@@ -110,7 +113,30 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const $=i=>document.getElementById(i);
 const slug=(t,i)=>(String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'work')+'-'+(i+1);
 const src=u=>String(u||'').replace(/^\//,'');
-let c={},works=[],views=['work'];
+let c={},works=[],views=['work'],bioParas=[],twT=0;
+const typeBio=()=>{
+  clearTimeout(twT);
+  const el=$('bio');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!bioParas.length){el.innerHTML=bioParas.map(x=>`<p>${esc(x)}</p>`).join('');return}
+  const ps=bioParas.map(x=>Array.from(x));
+  el.innerHTML=ps.map(()=>'<p><span class="tw-t"></span><span class="tw-r"></span></p>').join('');
+  const nodes=[...el.querySelectorAll('p')];
+  nodes.forEach((n,i)=>n.lastChild.textContent=ps[i].join(''));
+  const cur=document.createElement('span');cur.className='tw-c';
+  let pi=0,ci=0;
+  const step=()=>{
+    if(pi>=ps.length){setTimeout(()=>cur.remove(),1500);return}
+    const n=nodes[pi];ci++;
+    n.firstChild.textContent=ps[pi].slice(0,ci).join('');
+    n.lastChild.textContent=ps[pi].slice(ci).join('');
+    n.insertBefore(cur,n.lastChild);
+    if(ci>=ps[pi].length){pi++;ci=0;twT=setTimeout(step,350);return}
+    const ch=ps[pi][ci-1];
+    twT=setTimeout(step,/[.,!?]/.test(ch)?220:28+Math.random()*30);
+  };
+  step();
+  el.onclick=()=>{clearTimeout(twT);el.innerHTML=bioParas.map(x=>`<p>${esc(x)}</p>`).join('')};
+};
 const render=()=>{
   const name=c.site_name||'2222.monster';
   $('mark').textContent=name;
@@ -127,7 +153,8 @@ const render=()=>{
   $('work-grid').innerHTML=works.map(w=>`<a href="#${w.id}"><div class="fr"><img class="bl" src="${esc(src(w.image))}" alt="" aria-hidden="true" loading="lazy"><img class="sh" src="${esc(src(w.image))}" alt="${esc(w.title)}" loading="lazy"></div><div class="cap"><span>${esc(w.title)}</span><span>${esc(w.year)}</span></div></a>`).join('');
   $('empty').textContent=c.empty_message||'';$('empty').hidden=works.length>0||!c.empty_message;
   $('list').innerHTML=works.map((w,i)=>`<a href="#${w.id}"><span class="n">${String(i+1).padStart(2,'0')}</span><span>${esc(w.title)}</span><span class="m">${esc(w.medium)}</span><span class="y">${esc(w.year)}</span></a>`).join('');
-  $('bio').innerHTML=String(info.bio||'').split(/\n\s*\n/).filter(x=>x.trim()).map(x=>`<p>${esc(x)}</p>`).join('');
+  bioParas=String(info.bio||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  $('bio').innerHTML=bioParas.map(x=>`<p>${esc(x)}</p>`).join('');
   const ig=String(info.instagram||'').replace(/^@/,'');
   $('contact').innerHTML=(info.email?`<dt>Email</dt><dd><a href="mailto:${esc(info.email)}">${esc(info.email)}</a></dd>`:'')+(ig?`<dt>Instagram</dt><dd><a href="https://www.instagram.com/${esc(encodeURIComponent(ig))}/" rel="noopener">@${esc(ig)}</a></dd>`:'');
   $('foot').textContent=c.footer_text||'';
@@ -146,6 +173,7 @@ const show=()=>{
     $('piece').innerHTML=`<img src="${esc(src(w.image))}" alt="${esc(w.title)}"><div class="meta"><h2>${esc(w.title)}</h2><div class="d"><p>${meta}</p>${w.description?`<p>${esc(w.description)}</p>`:''}</div><div class="pn"><a href="#${p.id}" aria-label="Previous work">←</a><a href="#${n.id}" aria-label="Next work">→</a></div></div>`;
     document.title=w.title+' · '+name;
   } else document.title=name;
+  if(v==='information')typeBio();else clearTimeout(twT);
   window.scrollTo(0,0);
 };
 addEventListener('hashchange',show);
