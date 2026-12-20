@@ -148,6 +148,7 @@ const render=()=>{
   works=(c.works||[]).filter(w=>w&&w.image).map((w,i)=>({...w,id:slug(w.title,i)}));
   const info=c.information||{};
   views=['work'];if(c.show_index!==false)views.push('index');if(info.show)views.push('information');
+  $('mark').href='#'+(views.includes(c.start_page)?c.start_page:'work');
   const labels={work:c.work_label||'Image',index:'Index',information:info.menu_label||'Information'};
   $('nav').innerHTML=views.map(v=>`<a href="#${v}">${esc(labels[v])}</a>`).join('');
   $('work-grid').innerHTML=works.map(w=>`<a href="#${w.id}"><div class="fr"><img class="bl" src="${esc(src(w.image))}" alt="" aria-hidden="true" loading="lazy"><img class="sh" src="${esc(src(w.image))}" alt="${esc(w.title)}" loading="lazy"></div><div class="cap"><span>${esc(w.title)}</span><span>${esc(w.year)}</span></div></a>`).join('');
@@ -162,9 +163,10 @@ const render=()=>{
 };
 const show=()=>{
   const name=c.site_name||'2222.monster';
-  const h=location.hash.slice(1)||'work';
+  const start=views.includes(c.start_page)?c.start_page:'work';
+  const h=location.hash.slice(1)||start;
   const w=works.find(x=>x.id===h);
-  const v=w?'piece':(views.includes(h)?h:'work');
+  const v=w?'piece':(views.includes(h)?h:start);
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+(w?'work':v)));
   if(w){
