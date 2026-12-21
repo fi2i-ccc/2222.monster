@@ -356,7 +356,7 @@ input[type=range]::-webkit-slider-thumb{background:var(--metal);border:1px solid
 </div>
 <div id="iabBar" class="iab" hidden><span>Saving is blocked in this app’s browser.</span><button class="btn sm primary" id="iabOpen">Open in Safari</button><button class="btn sm ghost icon" id="iabX">✕</button></div>
 <div class="toast" id="toast"></div>
-<video id="vid" playsinline muted loop preload="auto" style="display:none"></video>
+<video id="vid" playsinline webkit-playsinline muted loop preload="auto" style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1"></video>
 
 <script>
 "use strict";
@@ -702,12 +702,18 @@ async function loadFile(file){
   try{
     if(media&&media.url)URL.revokeObjectURL(media.url);
     if(isVid){
-      const url=URL.createObjectURL(file);vid.src=url;vid.muted=true;$('#muteBtn').textContent='Sound off';
-      await new Promise((res,rej)=>{vid.onloadeddata=res;vid.onerror=()=>rej(new Error('This video format is not supported by your browser'))});
+      toast('Loading video…');
+      const url=URL.createObjectURL(file);vid.muted=true;vid.setAttribute('muted','');vid.src=url;vid.load();$('#muteBtn').textContent='Sound off';
+      const pp=vid.play();if(pp&&pp.catch)pp.catch(()=>{});
+      await new Promise((res,rej)=>{let done=false;const ok=()=>{if(done||!vid.videoWidth)return;done=true;clean();res()};
+        const evs=['loadeddata','canplay','playing','timeupdate'];const clean=()=>{evs.forEach(e=>vid.removeEventListener(e,ok));clearTimeout(to)};
+        evs.forEach(e=>vid.addEventListener(e,ok));
+        vid.onerror=()=>{if(done)return;done=true;clean();rej(new Error('This video format is not supported by your browser'))};
+        const to=setTimeout(()=>{if(done)return;if(vid.videoWidth){done=true;clean();res()}else{done=true;clean();rej(new Error('The video took too long to load. Try again, or use a shorter clip.'))}},30000);});
       media={kind:'video',el:vid,w:vid.videoWidth,h:vid.videoHeight,name:file.name,file,url,duration:vid.duration};
       uploadSource(vid,media.w,media.h);vid.currentTime=0;
       $('#vStart').value=0;$('#vEnd').value=(+vid.duration.toFixed(2));
-      vid.play().catch(()=>{});
+      {const p2=vid.play();if(p2&&p2.catch)p2.catch(()=>{});}
     }else{
       let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){
         bmp=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('Could not read this image'));im.src=URL.createObjectURL(file)})}
