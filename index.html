@@ -48,6 +48,8 @@ h1{font-size:clamp(36px,7vw,96px);line-height:1;letter-spacing:-.04em;font-weigh
 .list a:hover img{opacity:1}
 @media(max-width:600px){.list a{grid-template-columns:2.2em minmax(0,1fr) 4em}.list .m{display:none}}
 /* information */
+.info dd a.hid{filter:blur(6px);cursor:pointer;user-select:none;transition:filter .3s}
+.info dd a{transition:filter .3s}
 .tw-r{visibility:hidden}
 .tw-c{display:inline-block;width:.08em;height:.9em;margin-left:.04em;background:currentColor;vertical-align:-.08em;animation:tw 1s steps(1) infinite}
 @keyframes tw{50%{opacity:0}}
@@ -157,7 +159,7 @@ const render=()=>{
   bioParas=String(info.bio||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
   $('bio').innerHTML=bioParas.map(x=>`<p>${esc(x)}</p>`).join('');
   const ig=String(info.instagram||'').replace(/^@/,'');
-  $('contact').innerHTML=(info.email?`<dt>Email</dt><dd><a href="mailto:${esc(info.email)}">${esc(info.email)}</a></dd>`:'')+(ig?`<dt>Instagram</dt><dd><a href="https://www.instagram.com/${esc(encodeURIComponent(ig))}/" rel="noopener">@${esc(ig)}</a></dd>`:'');
+  $('contact').innerHTML=(info.email?`<dt>Email</dt><dd><a class="hid" title="Tap to show" href="mailto:${esc(info.email)}">${esc(info.email)}</a></dd>`:'')+(ig?`<dt>Instagram</dt><dd><a class="hid" title="Tap to show" href="https://www.instagram.com/${esc(encodeURIComponent(ig))}/" rel="noopener">@${esc(ig)}</a></dd>`:'');
   $('foot').textContent=c.footer_text||'';
   show();
 };
@@ -179,6 +181,7 @@ const show=()=>{
   window.scrollTo(0,0);
 };
 addEventListener('hashchange',show);
+$('contact').addEventListener('click',e=>{const a=e.target.closest('a.hid');if(a){e.preventDefault();a.classList.remove('hid');a.removeAttribute('title')}});
 addEventListener('keydown',e=>{const a=$('v-piece').classList.contains('on')&&document.querySelector(e.key==='ArrowLeft'?'.pn a:first-child':e.key==='ArrowRight'?'.pn a:last-child':null);if(a)location.hash=a.getAttribute('href')});
 fetch('content/site.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{c=d||{};render()}).catch(()=>{c={};render()});
 }
