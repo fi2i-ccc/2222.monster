@@ -152,7 +152,8 @@ const render=()=>{
   views=['work'];if(c.show_index!==false)views.push('index');if(info.show)views.push('information');
   $('mark').href='#'+(views.includes(c.start_page)?c.start_page:'work');
   const labels={work:c.work_label||'Image',index:'Index',information:info.menu_label||'Information'};
-  $('nav').innerHTML=views.map(v=>`<a href="#${v}">${esc(labels[v])}</a>`).join('');
+  const fx=c.show_effect!==false?`<a href="effect/">${esc(c.effect_label||'Effect')}</a>`:'';
+  $('nav').innerHTML=views.map(v=>`<a href="#${v}">${esc(labels[v])}</a>`+(v==='work'?fx:'')).join('');
   $('work-grid').innerHTML=works.map(w=>`<a href="#${w.id}"><div class="fr"><img class="bl" src="${esc(src(w.image))}" alt="" aria-hidden="true" loading="lazy"><img class="sh" src="${esc(src(w.image))}" alt="${esc(w.title)}" loading="lazy"></div><div class="cap"><span>${esc(w.title)}</span><span>${esc(w.year)}</span></div></a>`).join('');
   $('empty').textContent=c.empty_message||'';$('empty').hidden=works.length>0||!c.empty_message;
   $('list').innerHTML=works.map((w,i)=>`<a href="#${w.id}"><span class="n">${String(i+1).padStart(2,'0')}</span><span>${esc(w.title)}</span><span class="m">${esc(w.medium)}</span><span class="y">${esc(w.year)}</span></a>`).join('');

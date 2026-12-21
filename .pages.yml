@@ -14,6 +14,12 @@ content:
       - name: work_label
         label: Menu label for the main page (e.g. Image, Work)
         type: string
+      - name: show_effect
+        label: Show Effect (photo & video effects app) in menu
+        type: boolean
+      - name: effect_label
+        label: Menu label for the Effect app
+        type: string
       - name: start_page
         label: First page visitors see
         type: select
