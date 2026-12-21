@@ -121,6 +121,9 @@ select.in:focus,input.in:focus{outline:none;border-color:#55555f}
 .xypad i{position:absolute;inset:0;background:linear-gradient(#ffffff26,#ffffff26) 50% 0/1px 100% no-repeat,linear-gradient(#ffffff26,#ffffff26) 0 50%/100% 1px no-repeat}
 .xypad b{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#2a2a30;border:2px solid #fff;box-shadow:0 1px 6px #000a}
 .xypad em{position:absolute;font-style:normal;font-size:10px;color:var(--dim)}.xypad .xl{right:8px;bottom:6px}.xypad .yl{left:8px;top:6px}
+.savesheet{width:min(460px,94vw)}
+#savePrev{margin-top:12px;border-radius:12px;overflow:hidden;background:#000;display:flex;justify-content:center}
+#savePrev img,#savePrev video{display:block;max-width:100%;max-height:52vh;-webkit-touch-callout:default}
 .nolayer{color:var(--dim);text-align:center;padding:24px 8px}
 .dims{font:11px var(--mono);color:var(--dim)}
 .kbd{font:10px var(--mono);border:1px solid var(--line2);border-radius:4px;padding:0 4px;color:var(--dim)}
@@ -337,6 +340,16 @@ input[type=range]::-webkit-slider-thumb{background:var(--metal);border:1px solid
     <div class="row" style="justify-content:space-between"><span class="tiny" id="progTxt" style="flex:1">Starting</span><button class="btn sm" id="progCancel" style="flex:none">Cancel</button></div>
   </div>
 </div>
+<div class="modal" id="saveModal">
+  <div class="sheet savesheet">
+    <div class="row" style="justify-content:space-between"><h2 style="flex:none">Your export is ready</h2><button class="btn sm" id="saveClose" style="flex:none">Done</button></div>
+    <div id="savePrev"></div>
+    <div class="tiny" id="saveName" style="margin:8px 0 12px;word-break:break-all"></div>
+    <button class="btn primary" id="saveShare" style="width:100%;height:48px;font-size:15px">Save to Photos / Files</button>
+    <button class="btn" id="saveDl" style="width:100%;height:44px;margin-top:8px">Download file</button>
+    <p class="tiny" id="saveHint" style="margin:12px 0 0;line-height:1.5"></p>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <video id="vid" playsinline muted loop preload="auto" style="display:none"></video>
 
@@ -345,7 +358,7 @@ input[type=range]::-webkit-slider-thumb{background:var(--metal);border:1px solid
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const even=v=>Math.max(2,Math.round(v/2)*2);
-function toast(msg,err){const t=$('#toast');t.textContent=msg;t.className='toast on'+(err?' err':'');clearTimeout(t._h);t._h=setTimeout(()=>t.className='toast',err?6000:2600)}
+function toast(msg,err){if(!err&&document.querySelector('#saveModal.on'))return;const t=$('#toast');t.textContent=msg;t.className='toast on'+(err?' err':'');clearTimeout(t._h);t._h=setTimeout(()=>t.className='toast',err?6000:2600)}
 function hex2rgb(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}
 function fmtT(s){s=Math.max(0,s||0);const m=Math.floor(s/60);return m+':'+(s%60).toFixed(1).padStart(4,'0')}
 
@@ -915,14 +928,40 @@ function curExt(){return exOpts.type==='image'?(exOpts.fmt==='jpeg'?'jpg':exOpts
 function outName(w,h,ext){let n=$('#exName').value.trim().replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'-').replace(/\.(png|jpe?g|webp|mp4|webm)$/i,'');return(n||`${baseName()}-${w}x${h}`)+'.'+ext}
 const MIMES={png:'image/png',jpg:'image/jpeg',webp:'image/webp',mp4:'video/mp4',webm:'video/webm'};
 async function pickTarget(name,ext){
-  if(!canPick)return null;
+  if(!canPick||isMobile)return null;
   try{return await window.showSaveFilePicker({suggestedName:name,types:[{description:ext.toUpperCase()+' file',accept:{[MIMES[ext]]:['.'+ext]}}]})}
   catch(e){if(e&&e.name==='AbortError')throw e;return null}
 }
+const UA=navigator.userAgent||'';
+const isMobile=/iPhone|iPad|iPod|Android/i.test(UA)||(navigator.maxTouchPoints>1&&/Macintosh/.test(UA));
+const isIOS=/iPhone|iPad|iPod/i.test(UA)||(navigator.maxTouchPoints>1&&/Macintosh/.test(UA));
+const inApp=/Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly|Twitter|Snapchat|WhatsApp/i.test(UA);
+let saveUrl=null;
+function saveSheet(blob,name){
+  const file=new File([blob],name,{type:blob.type||MIMES[name.split('.').pop()]||'application/octet-stream'});
+  if(saveUrl)URL.revokeObjectURL(saveUrl);saveUrl=URL.createObjectURL(blob);
+  const isVid=/^video/.test(file.type);const pv=$('#savePrev');pv.innerHTML='';
+  const el=document.createElement(isVid?'video':'img');el.src=saveUrl;if(isVid){el.controls=true;el.playsInline=true;el.muted=true;el.loop=true}else el.alt='Exported image';pv.appendChild(el);
+  $('#saveName').textContent=name+' · '+(blob.size/1e6).toFixed(1)+' MB';
+  const canShare=!!(navigator.canShare&&navigator.share&&(()=>{try{return navigator.canShare({files:[file]})}catch(e){return false}})());
+  $('#saveShare').style.display=canShare?'':'none';
+  $('#saveShare').textContent=isIOS?(isVid?'Save Video to Photos / Files':'Save Image to Photos / Files'):'Save / Share';
+  $('#saveShare').onclick=async()=>{try{await navigator.share({files:[file]});}catch(e){if(e&&e.name!=='AbortError')toast('Could not open the share menu: '+e.message,true)}};
+  $('#saveDl').onclick=()=>{const a=document.createElement('a');a.href=saveUrl;a.download=name;document.body.appendChild(a);a.click();a.remove()};
+  let hint='';
+  if(!isVid)hint+=(canShare?'Or ':'')+'press and hold the image, then choose “Save to Photos”. ';
+  if(inApp)hint+='You’re in an app’s built-in browser (like Instagram), which can block saving. Tap ••• at the top and choose “Open in external browser” (Safari/Chrome) for one-tap saving.';
+  else if(!canShare&&isVid)hint+='Tap Download file, then open it from your Downloads and save it to Photos.';
+  $('#saveHint').textContent=hint;
+  $('#saveModal').classList.add('on');
+}
+$('#saveClose').onclick=()=>{$('#saveModal').classList.remove('on');const v=$('#savePrev video');if(v)v.pause()};
+$('#saveModal').onclick=e=>{if(e.target.id==='saveModal')$('#saveClose').click()};
 async function download(blob,name,handle){
   if(handle){try{const w=await handle.createWritable();await w.write(blob);await w.close();return true}catch(e){toast('Could not write the file: '+e.message+'. Downloading instead.',true)}}
   if(hasHost){const ns=await Promise.race([dlP,new Promise(r=>setTimeout(()=>r(null),4000))]);
     if(ns){try{await ns.save({filename:name,data:blob});return true}catch(e){toast(e&&e.code==='declined'?'Download canceled':'Could not save: '+((e&&(e.message||e.code))||e),e&&e.code!=='declined');return false}}}
+  if(isMobile){saveSheet(blob,name);return true}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return true}
 function baseName(){return(media&&media.name?media.name.replace(/\.[^.]+$/,''):'2222')+'-fx'}
 
