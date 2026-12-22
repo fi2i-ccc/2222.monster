@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2222 — Photo &amp; Video Effects</title>
-<meta name="description" content="Free in-browser photo and video effects from 2222.monster: halftone, dither, ASCII, glitch, VHS, CRT and more. Export PNG, JPEG, MP4 or WebM.">
+<meta name="description" content="Free in-browser photo and video effects from 2222.monster: halftone, dither, ASCII, VHS, CRT and more. Export PNG, JPEG, MP4 or WebM.">
 <link rel="canonical" href="https://2222.monster/effect/">
-<meta name="claude:search" content="2222, a browser photo and video effects editor. Drop in an image or video, stack live GPU filters such as halftone, dither, ASCII, glitch, VHS, CRT, bloom and distortions, then export a high-resolution PNG, JPEG, MP4 or WebM. Silver glass interface with layers, presets, crop and before/after compare, similar to online effect and filter studios.">
+<meta name="claude:search" content="2222, a browser photo and video effects editor. Drop in an image or video, stack live GPU filters such as halftone, dither, ASCII, VHS, CRT, bloom and distortions, then export a high-resolution PNG, JPEG, MP4 or WebM. Silver glass interface with layers, presets, crop and before/after compare, similar to online effect and filter studios.">
 <style>
 :root{
   color-scheme:dark;
@@ -577,26 +577,21 @@ glsl:`vec4 effect(vec2 uv){vec2 asp=vec2(uRes.x/uRes.y,1.);vec2 c=vec2(P_cx,1.-P
 glsl:`vec4 effect(vec2 uv){vec2 asp=vec2(uRes.x/uRes.y,1.);vec2 c=vec2(P_cx,1.-P_cy);vec2 d=(uv-c)*asp;d=rot(radians(P_rotation)+uTime*P_spin)*d;float a=atan(d.y,d.x);float r=length(d)/P_zoom;float seg=6.28318/P_segments;a=mod(a,seg);a=abs(a-seg*.5);vec2 q=vec2(cos(a),sin(a))*r;return tex(mirror(q/asp+c));}`},
 {id:'mirror',name:'Mirror',cat:'Distort',params:[S('mode','Mode',['Left → Right','Right → Left','Top → Bottom','Bottom → Top','Quad'],0)],
 glsl:`vec4 effect(vec2 uv){int m=int(P_mode);vec2 u=uv;if(m==0||m==4)u.x=u.x>.5?1.-u.x:u.x;if(m==1)u.x=u.x<.5?1.-u.x:u.x;if(m==2||m==4)u.y=u.y<.5?1.-u.y:u.y;if(m==3)u.y=u.y>.5?1.-u.y:u.y;return tex(u);}`},
-/* ---------- GLITCH ---------- */
-{id:'glitch',name:'Glitch',cat:'Glitch & Retro',anim:p=>p.speed>0,params:[R('intensity','Intensity',0,1,.01,.5),R('block','Block size',1,200,.5,28),R('speed','Speed',0,20,.1,4),R('shift','RGB shift',0,100,.5,12),R('blocks','Color blocks',0,1,.01,.4),R('seed','Seed',0,100,1,7)],
-glsl:`vec4 effect(vec2 uv){float t=floor(uTime*P_speed)+P_seed*13.1;vec2 p=uv*uRes;float bs=max(1.,P_block*uPx);float row=floor(p.y/bs);float r1=hash12(vec2(row,t));vec2 u=uv;float on=step(1.-P_intensity*.6,r1);
-u.x+=on*(hash12(vec2(row,t+7.))-.5)*.2*P_intensity;vec2 bc=floor(p/(bs*vec2(5.,1.7)));float r2=hash12(bc+t*1.37);float bo=step(1.-P_intensity*.22,r2);
-u+=bo*(vec2(hash12(bc+3.1+t),hash12(bc+9.2+t))-.5)*.07;float sh=P_shift*uPx/uRes.x*(1.+on*2.);vec4 c=vec4(tex(u+vec2(sh,0)).r,tex(u).g,tex(u-vec2(sh,0)).b,1.);
-float r3=hash12(bc*1.7+t*.71);if(r3<P_blocks*P_intensity*.12)c.rgb=1.-c.rgb;else if(r3<P_blocks*P_intensity*.26)c.rgb=c.gbr;return c;}`},
-{id:'rgbsplit',name:'RGB Split',cat:'Glitch & Retro',params:[R('amount','Amount',0,100,.5,10),R('angle','Angle',0,360,1,0),S('mode','Mode',['Linear','Radial'],0)],
+/* ---------- RETRO ---------- */
+{id:'rgbsplit',name:'RGB Split',cat:'Retro',params:[R('amount','Amount',0,100,.5,10),R('angle','Angle',0,360,1,0),S('mode','Mode',['Linear','Radial'],0)],
 glsl:`vec4 effect(vec2 uv){vec2 o;if(int(P_mode)==0){float a=radians(P_angle);o=vec2(cos(a),sin(a))*P_amount*uPx/uRes;}else{o=(uv-.5)*P_amount*.01;}return vec4(tex(uv+o).r,tex(uv).g,tex(uv-o).b,1);}`},
-{id:'vhs',name:'VHS',cat:'Glitch & Retro',anim:()=>true,params:[R('jitter','Jitter',0,1,.01,.35),R('bleed','Color bleed',0,30,.1,5),R('noise','Noise',0,1,.01,.3),R('tracking','Tracking',0,1,.01,.35),R('lines','Scanlines',0,1,.01,.35),R('speed','Speed',0,3,.01,1)],
+{id:'vhs',name:'VHS',cat:'Retro',anim:()=>true,params:[R('jitter','Jitter',0,1,.01,.35),R('bleed','Color bleed',0,30,.1,5),R('noise','Noise',0,1,.01,.3),R('tracking','Tracking',0,1,.01,.35),R('lines','Scanlines',0,1,.01,.35),R('speed','Speed',0,3,.01,1)],
 glsl:`vec4 effect(vec2 uv){float t=uTime*P_speed;vec2 u=uv;float line=floor(uv.y*uRes.y/max(1.,2.*uPx));u.x+=(hash12(vec2(line,floor(t*30.)))-.5)*P_jitter*.004;
 float band=fract(t*.13+.3);float bm=smoothstep(.06,0.,abs(uv.y-band))*P_tracking;u.x+=bm*(vnoise(vec2(uv.y*220.,t*25.))-.5)*.06;
 float b=P_bleed*uPx/uRes.x;vec3 c=vec3(tex(u+vec2(b,0)).r,tex(u).g,tex(u-vec2(b,0)).b);c=mix(c,(tex(u+vec2(b*2.,0)).rgb+tex(u-vec2(b*2.,0)).rgb)*.5,.3);
 float n=hash12(floor(uv*uRes/max(1.,uPx))+fract(t)*100.);c+=(n-.5)*P_noise*.3+bm*n*.6;c*=1.-P_lines*.25*(.5+.5*sin(uv.y*uRes.y/max(1.,uPx)*1.6));c=mix(vec3(luma(c)),c,1.15);return vec4(clamp(c,0.,1.),1);}`},
-{id:'crt',name:'CRT',cat:'Glitch & Retro',anim:p=>p.flicker>0,params:[R('curve','Curvature',0,1,.01,.35),R('lines','Scanline size',1,20,.1,3.5),R('strength','Scanline strength',0,1,.01,.55),S('mask','Mask',['None','Aperture grille','Shadow mask'],1),R('maskamt','Mask strength',0,1,.01,.35),R('vig','Vignette',0,1,.01,.45),R('glow','Glow',0,1,.01,.25),T('flicker','Flicker',0)],
+{id:'crt',name:'CRT',cat:'Retro',anim:p=>p.flicker>0,params:[R('curve','Curvature',0,1,.01,.35),R('lines','Scanline size',1,20,.1,3.5),R('strength','Scanline strength',0,1,.01,.55),S('mask','Mask',['None','Aperture grille','Shadow mask'],1),R('maskamt','Mask strength',0,1,.01,.35),R('vig','Vignette',0,1,.01,.45),R('glow','Glow',0,1,.01,.25),T('flicker','Flicker',0)],
 glsl:`vec4 effect(vec2 uv){vec2 cc=uv-.5;float k=P_curve*.6;vec2 u=cc*(1.+k*dot(cc,cc)*2.)/(1.+k*.5)+.5;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return vec4(0,0,0,1);
 vec3 c=tex(u).rgb;vec2 g=2.*uPx/uRes;c+=(tex(u+vec2(g.x,0)).rgb+tex(u-vec2(g.x,0)).rgb+tex(u+vec2(0,g.y)).rgb+tex(u-vec2(0,g.y)).rgb)*.25*P_glow*.6;
 float ss=max(1.,P_lines*uPx);float s=.5+.5*cos(u.y*uRes.y/ss*6.2832);c*=1.-P_strength*(1.-s);c*=1.+P_strength*.35;
 int mm=int(P_mask);if(mm>0){vec2 q=uv*uRes/max(1.,uPx*1.3);float col=mod(floor(q.x+(mm==2?mod(floor(q.y/2.),2.)*1.5:0.)),3.);vec3 mk=col<.5?vec3(1,.25,.25):col<1.5?vec3(.25,1,.25):vec3(.25,.25,1);c*=mix(vec3(1),mk*1.45,P_maskamt);}
 float v=16.*u.x*u.y*(1.-u.x)*(1.-u.y);c*=mix(1.,pow(v,.3),P_vig);c*=1.+P_flicker*.04*sin(uTime*55.);return vec4(clamp(c,0.,1.),1);}`},
-{id:'grain',name:'Film Grain',cat:'Glitch & Retro',anim:p=>p.anim>.5,params:[R('amount','Amount',0,1,.01,.25),R('size','Grain size',.5,10,.1,1.4),T('mono','Monochrome',1),T('anim','Animated',1)],
+{id:'grain',name:'Film Grain',cat:'Retro',anim:p=>p.anim>.5,params:[R('amount','Amount',0,1,.01,.25),R('size','Grain size',.5,10,.1,1.4),T('mono','Monochrome',1),T('anim','Animated',1)],
 glsl:`vec4 effect(vec2 uv){vec2 p=floor(uv*uRes/max(.5,P_size*uPx));float t=P_anim>.5?floor(uTime*24.):0.;vec3 n=P_mono>.5?vec3(hash12(p+t*17.13)):vec3(hash12(p+t*17.13),hash12(p+t*17.13+5.1),hash12(p+t*17.13+9.7));vec3 c=tex(uv).rgb;c+=(n-.5)*P_amount*(1.2-abs(luma(c)-.5));return vec4(clamp(c,0.,1.),1);}`},
 ];
 const EFX=Object.fromEntries(EFFECTS.map(e=>[e.id,e]));
@@ -946,7 +941,7 @@ function presetThumbs(delay){
     b.querySelector('.th').style.backgroundImage=`url(${tc.toDataURL('image/jpeg',.8)})`;dirty=true;setTimeout(step,30)};
   setTimeout(step,delay);
 }
-function presetLayers(p){return p.layers.map(l=>Array.isArray(l)?mkLayer(l[0],l[1]):Object.assign(mkLayer(l.type,l.params),{enabled:l.enabled,opacity:l.opacity,blend:l.blend|0}))}
+function presetLayers(p){return p.layers.filter(l=>EFX[Array.isArray(l)?l[0]:l.type]).map(l=>Array.isArray(l)?mkLayer(l[0],l[1]):Object.assign(mkLayer(l.type,l.params),{enabled:l.enabled,opacity:l.opacity,blend:l.blend|0}))}
 function applyPreset(p){
   state.layers=presetLayers(p);
   state.selected=state.layers.length?state.layers[state.layers.length-1].id:null;renderLayers();renderControls();setRT('edit');dirty=true;commit();toast('Applied “'+p.name+'”');
