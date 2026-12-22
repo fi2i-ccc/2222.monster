@@ -28,7 +28,7 @@ button{cursor:pointer}
 /* ---- the room: what the glass refracts. Silver silk when empty, your picture once loaded ---- */
 #room{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
 #amb{position:absolute;left:-4%;top:-4%;width:108%;height:108%;filter:blur(3px)}
-body.loaded #amb{filter:blur(9px) brightness(.55) saturate(1.2)}
+body.loaded #amb{filter:blur(20px) brightness(.55) saturate(1.2)}
 
 /* ---- glass material ----
    backdrop: blur, then edge refraction (JS sets --lens where the browser supports it)
@@ -827,19 +827,11 @@ function afterLoad(){
   state.crop.x=0;state.crop.y=0;state.crop.zoom=1;renderCrop();
   dirty=true;videoDirty=true;t0=performance.now();updDims();
 }
-function sampleImage(){
-  const c=document.createElement('canvas');c.width=1800;c.height=1200;const x=c.getContext('2d');
-  let g=x.createLinearGradient(0,0,0,1200);g.addColorStop(0,'#1d1b4a');g.addColorStop(.45,'#ff6b6b');g.addColorStop(.62,'#ffc56b');g.addColorStop(1,'#2a1630');x.fillStyle=g;x.fillRect(0,0,1800,1200);
-  for(let i=0;i<260;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.7})`;x.beginPath();x.arc(Math.random()*1800,Math.random()*420,Math.random()*1.8,0,7);x.fill()}
-  g=x.createRadialGradient(1180,650,10,1180,650,260);g.addColorStop(0,'#fff6d5');g.addColorStop(.35,'#ffd36b');g.addColorStop(1,'rgba(255,170,90,0)');x.fillStyle=g;x.beginPath();x.arc(1180,650,260,0,7);x.fill();
-  x.fillStyle='#ffe9a8';x.beginPath();x.arc(1180,650,120,0,7);x.fill();
-  const ridge=(base,amp,col,seed)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,1200);for(let i=0;i<=1800;i+=6){const y=base-Math.abs(Math.sin(i*.004+seed)*amp)-Math.sin(i*.019+seed*3)*amp*.25-Math.sin(i*.07+seed)*amp*.05;x.lineTo(i,y)}x.lineTo(1800,1200);x.fill()};
-  ridge(780,220,'#6b2f5a',1);ridge(880,170,'#46224a',2.3);ridge(980,130,'#2b1636',4.1);ridge(1080,90,'#160c1f',5.7);
-  x.fillStyle='#ffffff';x.font='700 120px system-ui,sans-serif';x.globalAlpha=.92;x.fillText('2222',90,240);x.globalAlpha=1;
-  x.font='500 34px system-ui,sans-serif';x.fillStyle='#ffffffcc';x.fillText('photo & video effects',96,295);
-  // colour checker row
-  ['#e63946','#f4a261','#e9c46a','#2a9d8f','#457b9d','#a8dadc','#ffffff','#000000'].forEach((cc,i)=>{x.fillStyle=cc;x.fillRect(96+i*70,1100,60,60)});
-  setImage(c,'sample.png',null);
+const SAMPLE='sample.jpg'; // the standalone file has this picture inlined
+async function sampleImage(){
+  const im=new Image();im.src=SAMPLE;
+  try{await im.decode()}catch(e){toast('Could not load the sample image',true);return}
+  setImage(im,'sample.jpg',null);
 }
 
 /* ============================ UI: LAYERS ============================ */
