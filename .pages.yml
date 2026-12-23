@@ -46,6 +46,9 @@ content:
       - name: footer_text
         label: Footer text
         type: string
+      - name: show_visits
+        label: Show visit counter in the footer
+        type: boolean
       - name: information
         label: Information page
         type: object
