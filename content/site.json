@@ -11,6 +11,7 @@
   "empty_message": "No image",
   "show_index": true,
   "footer_text": "www.2222.monster © 2027 ",
+  "show_visits": true,
   "information": {
     "show": true,
     "menu_label": "Information",

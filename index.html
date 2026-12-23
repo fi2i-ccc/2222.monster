@@ -120,7 +120,7 @@ body{isolation:isolate}
     <div class="piece" id="piece"></div>
   </section>
 </main>
-<footer><span id="foot"></span></footer>
+<footer><span id="foot"></span><span id="visits" hidden></span></footer>
 <script>
 {
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -151,6 +151,22 @@ const typeBio=()=>{
   step();
   el.onclick=()=>{clearTimeout(twT);el.innerHTML=bioParas.map(x=>`<p>${esc(x)}</p>`).join('')};
 };
+// Visit counter: one count per browser tab session, stored by Abacus (https://abacus.jsn.cam).
+// Only the live site adds to the count, and the line stays hidden if the service is down.
+const visits=async()=>{
+  const live=/^(www\.)?2222\.monster$/.test(location.hostname);
+  let seen=false;
+  try{seen=!!sessionStorage.getItem('visited')}catch{}
+  try{
+    const r=await fetch(`https://abacus.jasoncameron.dev/${live&&!seen?'hit':'get'}/2222.monster/visits`,{referrerPolicy:'no-referrer'});
+    if(!r.ok)return;
+    const n=Number((await r.json()).value);
+    if(!Number.isFinite(n))return;
+    try{if(live)sessionStorage.setItem('visited','1')}catch{}
+    $('visits').textContent=`${n.toLocaleString('en')} ${n===1?'visit':'visits'}`;
+    $('visits').hidden=false;
+  }catch{}
+};
 const render=()=>{
   const name=c.site_name||'2222.monster';
   $('mark').textContent=name;
@@ -174,6 +190,7 @@ const render=()=>{
   const ig=String(info.instagram||'').replace(/^@/,'');
   $('contact').innerHTML=(info.email?`<dt>Email</dt><dd><a class="hid" title="Tap to show" href="mailto:${esc(info.email)}">${esc(info.email)}</a></dd>`:'')+(ig?`<dt>Instagram</dt><dd><a class="hid" title="Tap to show" href="https://www.instagram.com/${esc(encodeURIComponent(ig))}/" rel="noopener">@${esc(ig)}</a></dd>`:'');
   $('foot').textContent=c.footer_text||'';
+  if(c.show_visits)visits();
   show();
 };
 const show=()=>{
