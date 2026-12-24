@@ -12,7 +12,8 @@ function go(v,edit,start){
   if(!inEditor){vid.pause();if(has('cropping'))setCropping(false);body.classList.remove('tuning')}
   $$('[data-go]').forEach(a=>a.toggleAttribute('aria-current',a.dataset.go===v));
   for(const p of['start','presetsPage','effectsPage','explorePage'])$('#'+p).hidden=inEditor||p!==({photo:'start',video:'start'}[v]||v+'Page');
-  if(!inEditor){if(v===mode)renderStart();else renderLibrary()}
+  if(!inEditor){if(v===mode)renderStart();else{renderLibrary();sharpen($('#'+v+'Page h1'))}}
+  flyOn(!inEditor&&v===mode);
   document.title={photo:'Photo editor',video:'Video editor',presets:'Presets',effects:'Effects',explore:'Explore'}[v]+' | 2222';
   if(location.hash.slice(1)!==v&&(location.hash||v!=='photo'))location.hash=v;
   dirty=true;if(inEditor){dirty=videoDirty=true;requestAnimationFrame(()=>{const on=$('#picks .on');on&&on.scrollIntoView({block:'nearest',inline:'center'})})}
@@ -31,14 +32,14 @@ function useLook(look){
   openSample().then(()=>{if(media)toast(`${look.name}, on the sample photo`,{label:'Use my photo',run:()=>chooseFile('image/*,video/*')})});
 }
 
-/* ---- opening screen: one photo, four looks side by side ---- */
+/* ---- end of the opening screen: one photo, four looks side by side (fly.js does the way there) ---- */
 const START={photo:['f-cyanotype','p-risograph','p-mercury','p-night-city'],video:['e-vhs','e-crt','p-signal-lost','p-terminal']};
 function renderStart(){
   const isV=mode==='video',box=$('#four'),names=$('#fourNames'),key=mode;
   $('#startTitle').textContent=isV?'Open a video':'Open a photo';
   $('#startText').textContent=isV?'Choose a clip, or drop it anywhere on this page. It stays on your device.':'Choose a picture, drop it anywhere on this page, or paste it. It stays on your device.';
-  $('#openBtn').textContent=isV?'Choose video':'Choose photo';$('#trySample').hidden=isV;$('#resumeBtn').hidden=!media;$('#openBtn').classList.toggle('primary',!media);
-  if(box._key===key)return;box._key=key;dropThumbs(box);box.querySelectorAll('canvas,button').forEach(n=>n.remove());names.innerHTML='';
+  $('#openBtn').textContent=isV?'Choose video':'Choose photo';$('#trySample').hidden=isV||!!media;$('#resumeBtn').hidden=!media;$('#openBtn').classList.toggle('primary',!media);
+  flyBuild();if(box._key===key)return;box._key=key;dropThumbs(box);box.querySelectorAll('canvas,button').forEach(n=>n.remove());names.innerHTML='';
   const r=box.getBoundingClientRect(),k=Math.min(1,900/Math.max(r.width,r.height,1)),w=Math.max(2,Math.round(r.width*k)),h=Math.max(2,Math.round(r.height*k));
   START[mode].map(lookById).forEach((look,i)=>{
     const cv=watchThumb(el('canvas'),()=>lookLayers(look.layers),w,h);cv.style.setProperty('--i',i);box.append(cv);

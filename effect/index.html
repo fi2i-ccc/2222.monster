@@ -10,8 +10,8 @@
 <meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="app.css?v=45fd2ae1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="app.css?v=3081f9a6">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -59,12 +59,15 @@
   </header>
 
   <section class="page start" id="start" hidden>
-    <div class="four" id="four"><img src="sample.jpg" alt="" id="sampleImg"></div>
-    <div class="names" id="fourNames" aria-hidden="true"></div>
-    <div class="open">
-      <div><h1 id="startTitle"></h1><p id="startText"></p></div>
-      <div class="obtns"><button class="btn primary" id="openBtn"></button><button class="btn" id="resumeBtn" hidden>Continue editing</button><button class="btn" id="trySample">Use this photo</button></div>
-    </div>
+    <div class="track"><div class="sky" id="sky">
+      <div class="four" id="four"><img src="sample.jpg" alt="" id="sampleImg"></div>
+      <div class="field" id="field" aria-hidden="true"></div>
+      <div class="says" id="says" aria-hidden="true"></div>
+      <div class="open">
+        <div class="end" id="startEnd"><div class="names" id="fourNames" aria-hidden="true"></div><h1 id="startTitle"></h1><p id="startText"></p></div>
+        <div class="obtns"><p class="cue" id="cue" aria-hidden="true">Scroll</p><button class="btn primary" id="openBtn"></button><button class="btn" id="resumeBtn" hidden>Continue editing</button><button class="btn" id="trySample">Use this photo</button></div>
+      </div>
+    </div></div>
   </section>
   <section class="page" id="presetsPage" hidden><div class="phd"><h1>Presets</h1><div class="chips" id="presetChips"></div></div><div id="presetsBody"></div></section>
   <section class="page" id="effectsPage" hidden><div class="phd"><h1>Effects</h1><div class="chips" id="fxChips"></div></div><div id="effectsBody"></div></section>
@@ -203,14 +206,15 @@
 
 <video id="vid" playsinline webkit-playsinline muted loop preload="auto" aria-hidden="true" tabindex="-1" style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1"></video>
 
-<script src="js/util.js?v=45fd2ae1"></script>
-<script src="js/effects.js?v=45fd2ae1"></script>
-<script src="js/looks.js?v=45fd2ae1"></script>
-<script src="js/engine.js?v=45fd2ae1"></script>
-<script src="js/editor.js?v=45fd2ae1"></script>
-<script src="js/media.js?v=45fd2ae1"></script>
-<script src="js/export.js?v=45fd2ae1"></script>
-<script src="js/library.js?v=45fd2ae1"></script>
-<script src="js/main.js?v=45fd2ae1"></script>
+<script src="js/util.js?v=3081f9a6"></script>
+<script src="js/effects.js?v=3081f9a6"></script>
+<script src="js/looks.js?v=3081f9a6"></script>
+<script src="js/engine.js?v=3081f9a6"></script>
+<script src="js/editor.js?v=3081f9a6"></script>
+<script src="js/media.js?v=3081f9a6"></script>
+<script src="js/export.js?v=3081f9a6"></script>
+<script src="js/fly.js?v=3081f9a6"></script>
+<script src="js/library.js?v=3081f9a6"></script>
+<script src="js/main.js?v=3081f9a6"></script>
 </body>
 </html>
