@@ -57,6 +57,8 @@ let cropProg,blitProg,mixProg;
 function mkTex(){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
 let srcTex,proxyTex; // the loaded picture at full size, and a small copy that every thumbnail is drawn from
 let srcW=1,srcH=1;
+let maskTex,maskNow=null; // the subject mask on the card, uploaded again only when it changes
+function bindMask(unit,m){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,maskTex);if(m===maskNow)return;maskNow=m;gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,SUBJECT_N,SUBJECT_N,0,gl.RED,gl.UNSIGNED_BYTE,m);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4)}
 function uploadSource(el,w,h){gl.bindTexture(gl.TEXTURE_2D,srcTex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,el);srcW=w;srcH=h}
 
 /* ASCII atlas: 16 cols x 4 rows, 64px cells */
@@ -112,7 +114,7 @@ function ensureAux(S){const k=Math.min(1,1200/Math.max(S.w,S.h));if(S.aux.length
 function initGL(){
   gl.bindVertexArray(gl.createVertexArray());
   progs={};cropProg=compile(CROP_FS);blitProg=compile(BLIT_FS);mixProg=compile(MIX_FS);
-  srcTex=mkTex();proxyTex=mkTex();drawAtlas();codeTex=null;mainSet=newSet();thumbSet=newSet();
+  srcTex=mkTex();proxyTex=mkTex();maskTex=mkTex();maskNow=null;drawAtlas();codeTex=null;mainSet=newSet();thumbSet=newSet();
 }
 initGL();
 
@@ -137,7 +139,7 @@ function strengths(layers){
 function bindTex(unit,tex,loc){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex);loc&&gl.uniform1i(loc,unit)}
 
 /* draw the layers into set S (already sized) and return the target that holds the result */
-function drawLayers(S,src,rect,rot,time,layers,px,live){
+function drawLayers(S,src,rect,rot,time,layers,px,live,mask){ // mask: where the subject is, see subject.js
   const{w,h}=S,T=S.t;gl.viewport(0,0,w,h);
   gl.bindFramebuffer(gl.FRAMEBUFFER,T[0].fb);gl.useProgram(cropProg.p);bindTex(0,src,cropProg.u.uSrc);
   gl.uniform4f(cropProg.u.uCrop,...rect);gl.uniform1i(cropProg.u.uRot,rot);gl.drawArrays(gl.TRIANGLES,0,3);
@@ -158,6 +160,7 @@ function drawLayers(S,src,rect,rot,time,layers,px,live){
     const stages=fx.stages,passes=stages?stages.length:fx.passes||1;
     if(stages)ensureAux(S);
     if(fx.code)bindTex(3,getCodeTex(),0),u.uCode&&gl.uniform1i(u.uCode,3);
+    if(fx.subject){if(mask){bindMask(3,mask);gl.uniform1i(u.uMask,3)}gl.uniform1f(u.uMOn,mask?1:0);gl.uniform4f(u.uMCrop,...rect);gl.uniform1i(u.uMRot,rot)}
     u.uPassCount&&gl.uniform1i(u.uPassCount,passes);u.uBlend&&gl.uniform1i(u.uBlend,L.blend|0);
     const layerIn=cur;let read=cur;
     for(let p=0;p<passes;p++){
@@ -179,18 +182,19 @@ function render(w,h,time,layers){
   w=Math.round(w);h=Math.round(h);sizeSet(mainSet,w,h);
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   const r=cropRect();
-  const out=drawLayers(mainSet,srcTex,[r.x0/r.sw,r.y0/r.sh,r.cw/r.sw,r.ch/r.sh],state.crop.rot||0,time,layers,Math.min(w,h)/1000,media&&media.kind==='video');
+  const out=drawLayers(mainSet,srcTex,[r.x0/r.sw,r.y0/r.sh,r.cw/r.sw,r.ch/r.sh],state.crop.rot||0,time,layers,Math.min(w,h)/1000,media&&media.kind==='video',media&&media.subject);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.useProgram(blitProg.p);bindTex(0,out.tex,blitProg.u.uTex);gl.uniform1f(blitProg.u.uFlip,0);gl.drawArrays(gl.TRIANGLES,0,3);
 }
 
 /* ---- thumbnails ----
    Drawn from a small copy of the picture into their own targets, so they never resize or repaint the preview. */
 let proxy=null; // {w,h,crop}
-function setProxy(source,w,h,crop,focus=.5){ // focus: the height to centre on when a thumbnail crops, 0 top to 1 bottom
+function setProxy(source,w,h,crop,focus=.5,owner=null){ // owner: the open file, whose .subject mask fits this picture
+  // focus: the height to centre on when a thumbnail crops, 0 top to 1 bottom
   const k=Math.min(1,1024/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(2,Math.round(w*k));c.height=Math.max(2,Math.round(h*k));
   const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(source,0,0,c.width,c.height);
   gl.bindTexture(gl.TEXTURE_2D,proxyTex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
-  proxy={w:c.width,h:c.height,crop,focus};
+  proxy={w:c.width,h:c.height,crop,focus,owner};
 }
 let thumbPix=null;
 function renderThumb(cv,w,h,layers,view=0){ // fills cv, cropping the picture to its shape
@@ -198,7 +202,7 @@ function renderThumb(cv,w,h,layers,view=0){ // fills cv, cropping the picture to
   const x0=r.x0+clamp(r.cw*view.x-cw/2,0,r.cw-cw),y0=r.y0+clamp(r.ch*view.y-ch/2,0,r.ch-ch);
   sizeSet(thumbSet,w,h);
   const px=Math.min(w,h)/1000*view.zoom*Math.max(1,Math.min(2.4,620/Math.min(w,h))); // coarser than true scale, so dots and pixels still read when small
-  const out=drawLayers(thumbSet,proxyTex,[x0/r.sw,y0/r.sh,cw/r.sw,ch/r.sh],proxy.crop.rot||0,1.4,layers,px,false);
+  const out=drawLayers(thumbSet,proxyTex,[x0/r.sw,y0/r.sh,cw/r.sw,ch/r.sh],proxy.crop.rot||0,1.4,layers,px,false,proxy.owner&&proxy.owner.subject);
   const t=thumbSet.t.find(q=>q!==out);gl.bindFramebuffer(gl.FRAMEBUFFER,t.fb);gl.viewport(0,0,w,h);gl.useProgram(blitProg.p);bindTex(0,out.tex,blitProg.u.uTex);gl.uniform1f(blitProg.u.uFlip,1);gl.drawArrays(gl.TRIANGLES,0,3);
   if(!thumbPix||thumbPix.width!==w||thumbPix.height!==h)thumbPix=new ImageData(w,h);
   gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(thumbPix.data.buffer));gl.bindFramebuffer(gl.FRAMEBUFFER,null);

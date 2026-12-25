@@ -49,7 +49,7 @@ function loop(now){
   if((playing||anim)&&lastFrame){slow=now-lastFrame>55?slow+1:Math.max(0,slow-1);if(slow>14&&pace>.5){pace=Math.max(.5,pace-.25);slow=0}}
   lastFrame=now;
   if(media.kind==='video'&&(playing||videoDirty)&&media.el.readyState>=2){uploadSource(media.el,media.w,media.h);videoDirty=false;lastVideoT=media.el.currentTime}
-  dirty=false;
+  dirty=false;if(!compare&&needsSubject(state.layers))followSubject(media,media.kind==='video'?media.el.currentTime:0);
   const[w,h]=previewDims();
   paintBefore(w,h,playing);
   render(w,h,curTime(),compare?[]:state.layers);fitCanvas();
@@ -80,8 +80,8 @@ function dropThumbs(root){root.querySelectorAll('canvas').forEach(c=>{thumbIO.un
 function refreshProxy(delay=0){clearTimeout(proxyT);proxyT=setTimeout(async()=>{
   if(gl.isContextLost())return;
   const m=media||(otherMedia());
-  if(m&&(m.kind==='image'||m.el.readyState>=2))setProxy(m.el,m.w,m.h,m===media?{...state.crop}:freshCrop(),m.sample?FACE:.5);
-  else{const im=await loadSample().catch(()=>null);if(!im||media)return;setProxy(im,im.naturalWidth,im.naturalHeight,freshCrop(),FACE)}
+  if(m&&(m.kind==='image'||m.el.readyState>=2))setProxy(m.el,m.w,m.h,m===media?{...state.crop}:freshCrop(),m.sample?FACE:.5,m);
+  else{const im=await loadSample().catch(()=>null);if(!im||media)return;setProxy(im,im.naturalWidth,im.naturalHeight,freshCrop(),FACE,{subject:await loadSampleSubject()})}
   proxyKey++;seen.forEach(wantThumb)},delay)}
 
 /* ============================ LAYER LIST AND SETTINGS ============================ */

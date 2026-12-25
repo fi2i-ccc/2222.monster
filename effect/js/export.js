@@ -133,6 +133,7 @@ async function exportImage(handle){
   const[w,h]=imageExportDims();exporting=true;showProg('Exporting image');setProg(.15,`Drawing ${w} × ${h} px`);
   await new Promise(r=>setTimeout(r,60));
   try{
+    if(needsSubject(state.layers))await settleSubject(media);
     if(media.kind==='video'&&media.el.readyState>=2)uploadSource(media.el,media.w,media.h);
     while(gl.getError());render(w,h,curTime(),state.layers);
     if(gl.isContextLost()||gl.getError()===gl.OUT_OF_MEMORY)throw new Error('This device ran out of graphics memory at that size. Choose a smaller resolution.');
@@ -164,11 +165,13 @@ async function exportVideo(handle){
     if(!codec)throw new Error(`This browser can’t write ${fmtName} at ${w} × ${h}. Choose a lower resolution or the other format.`);
     const quality=new mb.Quality(exOpts.vq),output=new mb.Output({format,target:new mb.BufferTarget()}),layers=JSON.parse(JSON.stringify(state.layers));
     if(media.kind==='video'){
-      media.el.pause();
+      media.el.pause();const lit=needsSubject(layers);let maskT=-1; // follow the subject about ten times a second
       const input=new mb.Input({source:new mb.BlobSource(media.file),formats:mb.ALL_FORMATS}),{a:st,b:en}=trim;
       const conv=await mb.Conversion.init({input,output,
         video:{codec,quality,frameRate:exOpts.fps||undefined,forceTranscode:true,allowTransformationMetadata:false,processedWidth:w,processedHeight:h,
-          process:(sample)=>{const vf=sample.toVideoFrame();uploadSource(vf,vf.displayWidth,vf.displayHeight);vf.close();render(w,h,sample.timestamp,layers);
+          process:async(sample)=>{const vf=sample.toVideoFrame();
+            try{if(lit&&!media.subjectOff&&!(sample.timestamp-maskT<.09)){try{media.subject=easeMask(maskT<0?null:media.subject,await findSubject(vf),.75);maskT=sample.timestamp}catch(e){media.subjectOff=true;subjectFailed(e)}}
+              uploadSource(vf,vf.displayWidth,vf.displayHeight)}finally{vf.close()}render(w,h,sample.timestamp,layers);
             return new mb.VideoSample(canvas,{timestamp:sample.timestamp,duration:sample.duration})}},
         audio:exOpts.audio?{}:{discard:true},
         trim:{start:st,end:en}});
@@ -178,6 +181,7 @@ async function exportVideo(handle){
       await conv.execute();
     }else{
       const fps=exOpts.fps||30,n=Math.round(exOpts.dur*fps);
+      if(needsSubject(layers))await settleSubject(media);
       render(w,h,0,layers);
       const src=new mb.CanvasSource(canvas,{codec,quality});
       output.addVideoTrack(src,{frameRate:fps});

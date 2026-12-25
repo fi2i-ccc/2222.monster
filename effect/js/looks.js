@@ -19,6 +19,7 @@ const EXPERIMENTAL_COLLECTIONS=['Experimental','Cyber','Chrome'];
 
 /* [collection, name, description, layers, new?] */
 const PRESETS=[
+ ['Analog','Natural Flash','Direct flash on your subject while the room falls dark.',[['flash',{}]],1],
  ['Analog','Corner Store','Drugstore film with warm skin and a soft red halo.',[['kodak',{stock:3,strength:.95,halation:.55,grain:.4,ganim:0,vignette:.25,warmth:.15}]],1],
  ['Analog','Push Two','Underexposed and pushed: thick grain, crunchy blacks.',[['adjust',{exposure:-.15,contrast:1.18}],['kodak',{stock:6,fade:.15,halation:.5,grain:.5,gsize:1.7,ganim:0}]],1],
  ['Analog','Last Frame','The end of the roll, with light coming in at the edge.',[['kodak',{stock:1,halation:.4,grain:.4,ganim:0}],['leak',{amount:.95,size:.62,angle:12,seed:9}]],1],
@@ -105,8 +106,8 @@ const FX_INFO={
  halftone:'Printed dots in one ink or four.',dither:'Few colors, arranged in patterns.',ascii:'Rebuilt from text characters.',pixelate:'Large square, round or diamond pixels.',led:'A wall of glowing dots.',
  edges:'Only the outlines remain.',chrome:'Turns light and shade into metal.',grain:'Film grain you can size and animate.',
 };
-// Code Hologram is a complete style, so it is offered as a preset and not repeated here
-const EFFECT_LOOKS=FX_CATS.flatMap(cat=>EFFECTS.filter(e=>e.cat===cat&&e.id!=='codeholo').map(e=>({id:'e-'+e.id,kind:'e',cat,name:e.name.replace(' / Glow','').replace(' / Pinch',''),desc:FX_INFO[e.id]||'',layers:[[e.id,{}]]})));
+// Code Hologram and Flash are complete styles, so they are offered as presets and not repeated here
+const EFFECT_LOOKS=FX_CATS.flatMap(cat=>EFFECTS.filter(e=>e.cat===cat&&!['codeholo','flash'].includes(e.id)).map(e=>({id:'e-'+e.id,kind:'e',cat,name:e.name.replace(' / Glow','').replace(' / Pinch',''),desc:FX_INFO[e.id]||'',layers:[[e.id,{}]]})));
 
 /* combinations: a filter and an effect meant for each other. `mix` is shown as the recipe */
 const COMBOS=[

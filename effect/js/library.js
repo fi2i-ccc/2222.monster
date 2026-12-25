@@ -94,7 +94,7 @@ function renderExplore(){
   box.append(shelf('Combinations','A filter and an effect that work well together. Each part stays editable.',COMBOS.map((l,i)=>card(l,{w:480,h:360,apply:false,vary:i})),'grid3'));
   box.append(shelf('Effects to try first','Chosen by hand.',PICKED_EFFECTS.map(lookById).map((l,i)=>card(l,{w:300,h:380,apply:false,vary:i+1})),'grid4 swipe'));
   const fresh=PRESETS.filter(p=>p.fresh&&!FEATURED.includes(p.id));
-  box.append(shelf('Recently added','New in this version.',fresh.filter((p,i)=>i%4===1).slice(0,8).map((l,i)=>card(l,{w:300,h:380,apply:false,vary:i+2})),'grid4 swipe'));
+  box.append(shelf('Recently added','New in this version.',fresh.filter((p,i)=>i%4===0).slice(0,8).map((l,i)=>card(l,{w:300,h:380,apply:false,vary:i+2})),'grid4 swipe'));
   EXPERIMENTAL_COLLECTIONS.forEach((c,n)=>{const s=shelf(c,COLLECTIONS.find(x=>x[0]===c)[1],PRESETS.filter(p=>p.cat===c).map((l,i)=>card(l,{w:300,h:300,apply:false,vary:i+n})),'grid4 swipe');
     const b=el('button','btn sm','See the collection');b.onclick=()=>{libCat=c;go('presets')};s.querySelector('.shd').append(b);box.append(s)});
 }

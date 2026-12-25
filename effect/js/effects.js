@@ -83,6 +83,53 @@ glsl:`vec4 effect(vec2 uv){vec2 c=vec2(P_cx,1.-P_cy);vec4 s=vec4(0);for(int i=0;
 {id:'bloom',name:'Bloom / Glow',cat:'Light',passes:2,params:[R('threshold','Threshold',0,1,.01,.55),R('intensity','Intensity',0,4,.01,1.2),R('radius','Radius',1,150,.5,30),C('tint','Tint','#ffffff')],
 glsl:`vec4 effect(vec2 uv){float R=P_radius*uPx;if(uPass==0){vec4 a=vec4(0);float w=0.;for(int i=-24;i<=24;i++){float x=float(i)/24.;float k=exp(-x*x*4.5);vec4 c=tex(uv+vec2(x*R/uRes.x,0));c.rgb*=smoothstep(P_threshold,P_threshold+.15,luma(c.rgb));a+=c*k;w+=k;}return a/w;}
 vec4 b=gblur(uv,vec2(0,1),R);vec4 o=texture(uIn,uv);return vec4(o.rgb+b.rgb*P_intensity*C_tint,1);}`},
+/* direct flash: lights the subject, lets the room fall dark. uMask comes from subject.js; without one the light falls off from the middle */
+{id:'flash',name:'Flash',cat:'Light',subject:true,stages:['a0','a1','a2','a3','a1','full'],params:[R('power','Flash power',-1,1,.01,0),R('dark','Darken background',0,1,.01,.7),R('clean','Remove colored light',0,1,.01,.7),R('crisp','Crispness',0,1,.01,.25),R('spill','Light around subject',0,1,.01,.25)],
+glsl:`uniform sampler2D uA0,uA1,uA2,uA3,uMask;uniform vec4 uMCrop;uniform int uMRot;uniform float uMOn;
+vec2 toMask(vec2 u){vec2 p=uMCrop.xy+vec2(u.x,1.-u.y)*uMCrop.zw;return uMRot==1?vec2(p.y,1.-p.x):uMRot==2?1.-p:uMRot==3?vec2(1.-p.y,p.x):p;}
+float middle(vec2 u){vec2 d=(u-vec2(.5,.48))*vec2(1.5,1.15);return 1.-smoothstep(.2,.85,length(d));}
+float rawMask(vec2 u){return uMOn>.5?textureLod(uMask,toMask(u),0.).r:middle(u);}
+float firm(float m){return uMOn>.5?smoothstep(.1,.8,m):m;}
+// the mask is small: near its edge, compare each pixel with the subject and room colors around it, so the edge follows the picture and hair stays clean
+vec3 pure; // the pixel's own color with the room behind it taken out, for hair and soft edges
+float subjectAt(vec2 u,vec3 c){pure=c;float m=rawMask(u);if(uMOn<.5)return m;vec2 st=vec2(uMRot%2==1?uMCrop.wz:uMCrop.zw);vec2 d=1./(320.*st);
+float lo=m,hi=m;for(int i=0;i<4;i++){float a=float(i)*1.5708+.785;float q=rawMask(u+vec2(cos(a),sin(a))*d*2.5);lo=min(lo,q);hi=max(hi,q);}if(hi-lo<.04)return firm(m);
+float s=0.,w=0.,wf=0.,wb=0.;vec3 F=vec3(0),B=vec3(0);for(int y=-3;y<=3;y++)for(int x=-3;x<=3;x++){vec2 o=u+vec2(x,y)*d;vec3 t=textureLod(uTex,o,0.).rgb,e=t-c;float r2=float(x*x+y*y),q=firm(rawMask(o)),k=exp(-r2*.13-dot(e,e)*55.);s+=q*k;w+=k;
+float f=q*q*q,b=(1.-q)*(1.-q)*(1.-q);F+=t*f;wf+=f;B+=t*b;wb+=b;}m=smoothstep(.12,.88,s/w);
+if(wf<.8||wb<.8)return m;F/=wf;B/=wb;vec3 v=F-B;float dd=dot(v,v),sure=smoothstep(.02,.12,dd),a=clamp(dot(c-B,v)/max(dd,.0001),0.,1.);pure=mix(c,clamp((c-(1.-a)*B)/max(a,.3),0.,1.),sure);return mix(m,smoothstep(.08,.95,a),sure*.95);}
+vec4 soft(sampler2D t,vec2 u,vec2 dir){float R=.075*min(uRes.x,uRes.y);vec4 a=vec4(0);float w=0.;for(int i=-14;i<=14;i++){float x=float(i)/14.;float k=exp(-x*x*4.);a+=textureLod(t,u+dir*x*R/uRes,0.)*k;w+=k;}return a/w;}
+vec4 effect(vec2 uv){
+if(uPass==0){vec2 d=.25/vec2(textureSize(uA0,0));vec3 c=(tex(uv+d).rgb+tex(uv-d).rgb+tex(uv+vec2(d.x,-d.y)).rgb+tex(uv+vec2(-d.x,d.y)).rgb)*.25;float m=firm(rawMask(uv));return vec4(c*m,m);}
+if(uPass==1)return soft(uA0,uv,vec2(1,0));
+if(uPass==2)return soft(uA1,uv,vec2(0,1));
+// pixel 0: average subject color. pixel 1: how much of the subject is pink and how much is blue; both together mean colored lamps, not colored clothes
+if(uPass==3){if(gl_FragCoord.x>2.||gl_FragCoord.y>1.)return vec4(0);vec4 a=vec4(0);vec2 n=vec2(0);for(int y=0;y<24;y++)for(int x=0;x<24;x++){vec4 v=textureLod(uA0,(vec2(x,y)+.5)/24.,0.);a+=v;vec3 e=v.rgb/max(v.a,.05);float b=v.a*smoothstep(.15,.3,e.g);n+=b*vec2(smoothstep(.12,.3,(e.r-e.g)/max(e.r,.05))*smoothstep(-.02,.03,e.b-e.g),smoothstep(.05,.16,(e.b-e.r)/max(e.b,.05)));}
+return gl_FragCoord.x<1.?vec4(a.rgb/max(a.a,.01),a.a/576.):vec4(clamp(n/max(a.a,.01)*4.,0.,1.),0,1);}
+// the light on each part of the subject: an average of nearby pixels of similar brightness, so cloth, skin and hair stay apart
+if(uPass==4){vec4 c=textureLod(uA0,uv,0.);if(c.a<.02)return vec4(0);float l=luma(c.rgb/c.a);vec4 a=vec4(0);vec2 st=.0095*min(uRes.x,uRes.y)/uRes;for(int y=-5;y<=5;y++)for(int x=-5;x<=5;x++){vec4 v=textureLod(uA0,uv+vec2(x,y)*st,0.);float d=luma(v.rgb/max(v.a,.02))-l;float w=exp(-float(x*x+y*y)*.07-d*d*38.);a+=v*w;}return a.a>.0?vec4(a.rgb/a.a,1):vec4(0);}
+vec3 c=tex(uv).rgb;float m=subjectAt(uv,c);vec4 nb=textureLod(uA2,uv,0.),av=texelFetch(uA3,ivec2(0),0);vec2 lamps=texelFetch(uA3,ivec2(1,0),0).rg;
+if(P_crisp>0.){vec2 d=max(.75,1.3*uPx)/uRes;vec3 b=(tex(uv+vec2(d.x,0)).rgb+tex(uv-vec2(d.x,0)).rgb+tex(uv+vec2(0,d.y)).rgb+tex(uv-vec2(0,d.y)).rgb)*.25;c=clamp(c+(c-b)*P_crisp*1.5*smoothstep(.8,1.,m),0.,1.);pure=mix(pure,c,smoothstep(.8,1.,m));}
+vec3 lin=pow(c,vec3(2.2));
+vec4 near=textureLod(uA1,uv,0.);vec2 nd=1.5/vec2(textureSize(uA1,0));near+=textureLod(uA1,uv+nd,0.)+textureLod(uA1,uv-nd,0.)+textureLod(uA1,uv+vec2(nd.x,-nd.y),0.)+textureLod(uA1,uv+vec2(-nd.x,nd.y),0.);
+vec3 zone=near.a>.5?near.rgb/near.a:pure;float zl=clamp(luma(zone),.02,1.);
+// colored lamps: work out what this part would look like in white light, and shift the whole part there. Lips, blush and patterns keep their difference
+vec3 own=pow(pure,vec3(2.2)),k=pow(max(zone,.004),vec3(2.2));k/=max(luma(k),.0002);float rg=k.r/max(k.g,.02),bg=k.b/max(k.g,.02);
+float dim=1.-smoothstep(.3,.45,zl),skin=smoothstep(1.75,2.25,rg-max(0.,bg-1.05)*1.6);
+vec3 aim=mix(vec3(.985,1.,1.045),vec3(1.58,.86,.735),skin);aim=mix(aim,mix(vec3(1),vec3(1.5,.86,.88),smoothstep(1.1,1.6,rg)),dim);
+float plain=smoothstep(1.25,1.5,rg)*(1.-smoothstep(.88,1.,bg));aim=mix(aim,k,plain); // warm but not pink: that is the cloth's own color
+float mixed=smoothstep(.1,.45,sqrt(lamps.x*lamps.y))*min(1.,P_clean*1.4);vec3 q=own*pow(clamp(aim/max(k,.05),.3,3.),vec3(mixed*.94));q*=luma(own)/max(luma(q),.0005);
+float pr=pure.r/max(pure.g,.02);q=mix(q,aim*luma(own),mixed*(1.-skin)*(1.-dim)*(1.-plain)*(1.-smoothstep(1.4,1.7,pr))*.88);
+float lips=smoothstep(1.35,1.9,(q.r/max(q.g,.0005))/(aim.r/aim.g));q=mix(q,aim*luma(own)*vec3(1.03,.99,.99),mixed*skin*(1.-lips)*.7); // even skin, lips left alone
+// the flash: set the exposure, then even out the shading of each part while its fine detail stays
+float mean=clamp(luma(av.rgb),.12,.9);float g=clamp(pow(.5/mean,1.1),.8,3.)*exp2(P_power*1.3+.1);
+float zb=1.-exp(-pow(zl,2.2)*g*1.25)*1.;zb=pow(clamp(zb/(1.-exp(-1.25*max(g,1.))),0.,1.),1./2.2);
+float zt=1.-pow(1.-zb,mix(1.,1.45,smoothstep(.36,.55,zb)));zt*=mix(.45,1.,smoothstep(0.,.27,zb));zt=min(zt,.95);
+float warm=max(skin*mixed,smoothstep(1.08,1.28,rg)*(1.-smoothstep(.95,1.1,bg)));float cap=mix(.3,.21,mixed);zt=mix(zt,zt<.58?zt:.58+cap*(1.-exp(-(zt-.58)/cap)),warm*mix(.8,1.,mixed));zt=mix(zt,min(zt,zl),plain*mixed*.75); // skin stops short of white, so the face keeps its color
+vec3 s=pow(max(q,0.),vec3(1./2.2));float dl=luma(s),dt=dl/zl;float o=zt*pow(max(dt,.001),mix(1.12,.8,smoothstep(.2,.6,zt)));o=o<.85?o:.85+.15*(1.-exp(-(o-.85)/.15));s*=o/max(dl,.003);float over=max(s.r,max(s.g,s.b));s=mix(s,vec3(o),clamp((over-1.)/max(over-o,.001),0.,1.)*step(1.,over));s=clamp(s,0.,1.);
+// the room: too far away for the flash; only lamps and lit surfaces stay visible
+float l=luma(c);float keep=smoothstep(.5,.92,l);float dk=exp2(-P_dark*mix(4.6,.3,keep)+P_spill*2.2*smoothstep(.0,.6,nb.a)*P_dark);
+vec3 r=pow(lin*dk,vec3(1./2.2));r=mix(r,r*r*(3.-2.*r),P_dark);r=mix(vec3(luma(r)),r,1.-.2*P_dark);r=max(r-.028*P_dark*(1.-smoothstep(.0,.3,luma(r))),0.);
+return vec4(clamp(mix(r,s,m),0.,1.),1);}`},
 {id:'sharpen',name:'Sharpen',cat:'Color',params:[R('amount','Amount',0,5,.01,1),R('radius','Radius',.3,10,.1,1.2)],
 glsl:`vec4 effect(vec2 uv){vec2 d=max(.5,P_radius*uPx)/uRes;vec4 c=tex(uv);vec4 b=(tex(uv+vec2(d.x,0))+tex(uv-vec2(d.x,0))+tex(uv+vec2(0,d.y))+tex(uv-vec2(0,d.y)))*.25;return vec4(clamp(c.rgb+(c.rgb-b.rgb)*P_amount,0.,1.),1);}`},
 {id:'vignette',name:'Vignette',cat:'Light',params:[R('amount','Amount',0,1,.01,.6),R('size','Size',0,1,.01,.35),R('soft','Softness',.01,1.5,.01,.7),R('round','Roundness',0,1,.01,1),C('color','Color','#000000')],
